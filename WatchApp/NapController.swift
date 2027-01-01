@@ -47,8 +47,13 @@ final class NapController: NSObject {
 
     // MARK: Starting
 
-    func startNap(minutes: Int, backBy: Date?) {
-        begin(NapRequest(start: .now, sleepGoal: Double(minutes) * 60, backBy: backBy), kind: .nap)
+    /// Starts with the times on the first screen, whether from there, Siri or the Action button.
+    func startNap() {
+        let setup = NapSetup.shared
+        begin(
+            NapRequest(start: .now, sleepGoal: Double(setup.sleepMinutes) * 60, backBy: setup.backBy), kind: .nap)
+        // A Back by time is for one nap only.
+        if log != nil { setup.setBackBy(nil) }
     }
 
     /// Rings after about a minute and tries three faint taps on the way.
@@ -64,10 +69,16 @@ final class NapController: NSObject {
     }
 
     #if DEBUG
-        /// `-start demo`, `test` or `later`, so a run can be scripted in the simulator.
+        /// `-start demo`, `test`, `later` or `quick`, so a run can be scripted in the simulator.
         /// `later` starts its session after 30 seconds and rings after 2.5 minutes, like a tiny real nap.
         func startFromLaunchArgument() async {
             guard UserDefaults.standard.string(forKey: "start") != nil else { return }
+            if UserDefaults.standard.string(forKey: "start") == "quick" {
+                // Runs at once, like Siri does while the app is still opening.
+                UserDefaults.standard.setVolatileDomain([:], forName: UserDefaults.argumentDomain)
+                record("quick start", await QuickStart.run())
+                return
+            }
             while WKApplication.shared().applicationState != .active { try? await Task.sleep(for: .milliseconds(200)) }
             try? await Task.sleep(for: .seconds(1))
             switch UserDefaults.standard.string(forKey: "start") {
@@ -149,7 +160,11 @@ final class NapController: NSObject {
 
     /// Called at launch. Picks up a nap that was running when the app was closed.
     func restore() {
-        guard log == nil, let saved = LogStore.loadActive() else { return }
+        guard log == nil else { return }
+        guard let saved = LogStore.loadActive() else {
+            updateFace()
+            return
+        }
         log = saved
         watchBackup = saved.watchBackupSet ? .on : .off
         phoneBackup = saved.phoneBackupSet ? .on : .off
@@ -312,6 +327,7 @@ final class NapController: NSObject {
         log.isEnded = true
         self.log = log
         LogStore.saveActive(log)
+        updateFace()
         isSaving = true
         phase = .finished
         for task in [alarmTask, motionTask, tapTask] { task?.cancel() }
@@ -341,6 +357,12 @@ final class NapController: NSObject {
     func answer(_ answers: NapLog.Answers) { log?.answers = answers }
 
     func note(_ name: String, _ detail: String) { record(name, detail) }
+
+    /// For starting again while the last result is still on screen.
+    func leaveResult() async {
+        while isSaving { try? await Task.sleep(for: .milliseconds(100)) }
+        if phase == .finished { done() }
+    }
 
     /// Leaves the summary and sends the log to the iPhone.
     func done() {
@@ -409,6 +431,12 @@ final class NapController: NSObject {
         logger.log("\(name, privacy: .public) \(detail ?? "", privacy: .public)")
         log?.events.append(.init(time: .now, name: name, detail: detail))
         if let log, phase != .finished { LogStore.saveActive(log) }
+        updateFace()
+    }
+
+    /// Runs after the current step, so drawing the watch face never holds up an alarm.
+    private func updateFace() {
+        Task { FaceStore.show(NapGlance(log: log, now: .now)) }
     }
 
     private var appState: String {

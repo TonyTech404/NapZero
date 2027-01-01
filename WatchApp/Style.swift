@@ -1,11 +1,6 @@
 import NapCore
 import SwiftUI
 
-extension Date {
-    /// "12:55", or "00:55" on a 24-hour watch. Shown without AM or PM to stay short, like the watch's own clock.
-    var clock: String { formatted(Date.FormatStyle().hour(.defaultDigits(amPM: .omitted)).minute()) }
-}
-
 func wholeMinutes(_ seconds: TimeInterval) -> Int { max(0, Int((seconds / 60).rounded())) }
 
 /// A full-width capsule at least 44 pt tall.

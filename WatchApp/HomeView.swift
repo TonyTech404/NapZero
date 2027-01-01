@@ -8,18 +8,16 @@ struct HomeView: View {
     }
 
     let controller: NapController
-    @AppStorage("sleepMinutes") private var sleepMinutes = 20
+    @State private var setup = NapSetup.shared
     @AppStorage("hasSeenSetup") private var hasSeenSetup = false
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var backBy: Date?
     @State private var sheet: Sheet?
     @State private var crown = 0.0
     @FocusState private var isSleepFocused: Bool
 
-    static let sleepOptions = [10, 15, 20, 25, 30, 45, 60, 90]
+    static let sleepOptions = SavedBreak.sleepOptions
 
-    /// The picker only sets a time of day, so a time that has passed means tomorrow.
-    private var nextBackBy: Date? { backBy.map { $0 < .now ? $0.addingTimeInterval(86_400) : $0 } }
+    private var sleepMinutes: Int { setup.sleepMinutes }
 
     private var isLargeText: Bool { typeSize > .xLarge }
 
@@ -27,7 +25,8 @@ struct HomeView: View {
         NavigationStack {
             TimelineView(.everyMinute) { context in
                 let plan = try? AlarmPlan(
-                    NapRequest(start: max(context.date, .now), sleepGoal: Double(sleepMinutes) * 60, backBy: nextBackBy)
+                    NapRequest(
+                        start: max(context.date, .now), sleepGoal: Double(sleepMinutes) * 60, backBy: setup.backBy)
                 )
                 // Tighter on small watches. Large text drops the bar, then scrolls.
                 ViewThatFits(in: .vertical) {
@@ -47,8 +46,8 @@ struct HomeView: View {
         .sheet(item: $sheet) { sheet in
             Group {
                 switch sheet {
-                case .sleep: SleepPicker(minutes: $sleepMinutes)
-                case .backBy: BackByPicker(backBy: $backBy)
+                case .sleep: SleepPicker(minutes: $setup.sleepMinutes)
+                case .backBy: BackByPicker(setup: setup)
                 case .more: MoreView(controller: controller)
                 }
             }
@@ -80,7 +79,7 @@ struct HomeView: View {
             .padding(.horizontal, 4)
             .accessibilityElement(children: .combine)
             Spacer(minLength: 0)
-            Button("Start nap") { controller.startNap(minutes: sleepMinutes, backBy: nextBackBy) }
+            Button("Start nap") { controller.startNap() }
                 .buttonStyle(.main)
                 .handGestureShortcut(.primaryAction)
                 .disabled(plan == nil)
@@ -112,7 +111,7 @@ struct HomeView: View {
             Button {
                 sheet = .backBy
             } label: {
-                Field(title: "Back by", value: nextBackBy?.clock ?? "Not set", isWide: isLargeText)
+                Field(title: "Back by", value: setup.backBy?.clock ?? "Not set", isWide: isLargeText)
             }
             .buttonStyle(.plain)
         }
@@ -120,7 +119,7 @@ struct HomeView: View {
             crown = Double(Self.sleepOptions.firstIndex(of: sleepMinutes) ?? 2)
             isSleepFocused = true
         }
-        .onChange(of: crown) { sleepMinutes = Self.sleepOptions[Int(crown.rounded())] }
+        .onChange(of: crown) { setup.sleepMinutes = Self.sleepOptions[Int(crown.rounded())] }
         .onChange(of: sleepMinutes) { _, minutes in
             if let index = Self.sleepOptions.firstIndex(of: minutes), index != Int(crown.rounded()) {
                 crown = Double(index)
@@ -211,16 +210,16 @@ private struct SleepPicker: View {
 }
 
 private struct BackByPicker: View {
-    @Binding var backBy: Date?
+    let setup: NapSetup
     @Environment(\.dismiss) private var dismiss
     @State private var choice: Date
 
-    init(backBy: Binding<Date?>) {
-        _backBy = backBy
+    init(setup: NapSetup) {
+        self.setup = setup
         // Starts about 45 minutes from now, on a round five minutes.
         let soon = Date.now.addingTimeInterval(45 * 60).timeIntervalSinceReferenceDate
         _choice = State(
-            initialValue: backBy.wrappedValue ?? Date(timeIntervalSinceReferenceDate: (soon / 300).rounded(.up) * 300))
+            initialValue: setup.backBy ?? Date(timeIntervalSinceReferenceDate: (soon / 300).rounded(.up) * 300))
     }
 
     var body: some View {
@@ -229,11 +228,11 @@ private struct BackByPicker: View {
                 DatePicker("Back by", selection: $choice, displayedComponents: .hourAndMinute)
                 HStack(spacing: 8) {
                     Button("None") {
-                        backBy = nil
+                        setup.setBackBy(nil)
                         dismiss()
                     }.buttonStyle(.quiet)
                     Button("Set") {
-                        backBy = choice
+                        setup.setBackBy(choice)
                         dismiss()
                     }.buttonStyle(.main)
                 }
@@ -246,11 +245,26 @@ private struct BackByPicker: View {
 
 struct MoreView: View {
     let controller: NapController
+    private let setup = NapSetup.shared
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             List {
+                if !setup.breaks.isEmpty {
+                    Section("My breaks") {
+                        ForEach(setup.breaks) { saved in
+                            Button {
+                                setup.use(saved)
+                                dismiss()
+                            } label: {
+                                InfoRow(
+                                    icon: "cup.and.saucer.fill", title: saved.name,
+                                    detail: "\(saved.breakMinutes) min, sleep \(saved.sleepMinutes)")
+                            }
+                        }
+                    }
+                }
                 Button {
                     start(controller.startAlarmTest)
                 } label: {

@@ -45,10 +45,11 @@ targets:
   NapZeroWatch:
     type: application
     platform: watchOS
-    sources: [WatchApp, Shared]
+    sources: [WatchApp, WatchShared, Shared]
     dependencies:
       - package: NapCore
         product: NapCore
+      - target: NapZeroWatchWidgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.napzero.prototype.watchkitapp
@@ -65,6 +66,35 @@ targets:
         WKRunsIndependentlyOfCompanionApp: true
         WKBackgroundModes: [alarm]
         NSMotionUsageDescription: NapZero uses wrist movement to estimate when you fall asleep.
+        # So Siri also understands the short name.
+        INAlternativeAppNames: [{ INAlternativeAppName: NapZero }]
+    entitlements:
+      path: WatchApp/NapZeroWatch.entitlements
+      properties: &group
+        com.apple.security.application-groups: [group.com.napzero.prototype]
+  NapZeroWatchWidgets:
+    type: app-extension
+    platform: watchOS
+    sources: [WatchWidgets, WatchShared, Shared]
+    dependencies:
+      - package: NapCore
+        product: NapCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.napzero.prototype.watchkitapp.widgets
+        TARGETED_DEVICE_FAMILY: "4"
+        SKIP_INSTALL: "YES"
+    info:
+      path: WatchWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: NapZero Test
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: WatchWidgets/NapZeroWatchWidgets.entitlements
+      properties: *group
 schemes:
   NapZero:
     build: { targets: { NapZero: all, NapZeroWatch: all } }

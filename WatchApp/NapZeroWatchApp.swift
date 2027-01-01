@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, WKApplicationDelegate {
         PhoneLink.shared.activate()
         WatchNotifications.showWhileAppIsOpen()
         NapController.shared.restore()
+        StartNapIntent.start = QuickStart.run
     }
 
     /// watchOS calls this when it relaunches the app for a scheduled alarm session.
