@@ -44,10 +44,26 @@ Checked on 1 January 2027.
 ## 3. Nap science
 
 - **Time to fall asleep:** 11.7 minutes on average in daytime sleep tests, across 4,058 healthy adults. ([meta-analysis][mslt])
-- **Nap length:** in a small lab study, 10 minutes of sleep was the most effective length tested. A 30-minute nap caused temporary grogginess first, then benefits. ([Brooks & Lack, 2006][brooks], abstract)
+- **Nap length:** there is no single best length. See the table below.
 - **Demand:** 34% of US adults nap on a typical day ([Pew, 2009][pew]; old). Another survey found 30.5% nap more than once a week ([Sleep Foundation][sf]).
 
 I found no good data on how many shift workers nap.
+
+### How long to nap
+
+The watch shows a short hint for each length. These are the sources behind them.
+
+| Study | Who | Finding |
+|---|---|---|
+| [Brooks & Lack, 2006][brooks] (abstract) | 24 adults, 3 PM, minutes of actual sleep | 10 minutes helped at once and worked best overall. 20 minutes helped from 35 minutes after waking. 30 minutes caused grogginess first |
+| [Leong et al., 2023][leong] (abstract) | 32 adults, mid-afternoon | 10, 30 and 60 minutes all improved mood and sleepiness. Only 30 helped memory. Grogginess after 30 and 60 cleared within 30 minutes. No clear winner |
+| [Hilditch et al., 2016][hilditch] (abstract) | 31 adults, 4 AM, simulated night shift | 30 minutes caused grogginess, 10 minutes very little |
+| [Dutheil et al., 2021][dutheil] (abstract) | Review of 11 studies, 381 people | Naps improved alertness. Length made no measurable difference |
+| [NIOSH nurse training][niosh] | Guidance, not a study | Waking after about an hour can be the groggiest. About 20 or 90 minutes may be easier |
+
+- **What the app does:** it starts at 20 minutes and leaves the choice to the user.
+- **Less certain:** the hints for 15, 25 and 45 minutes sit between tested lengths, so they are estimates.
+- **Limits:** these are small lab studies, mostly of young adults. Real breaks may differ.
 
 [ext]: https://developer.apple.com/documentation/watchkit/using-extended-runtime-sessions
 [notify]: https://developer.apple.com/documentation/watchkit/wkextendedruntimesession/notifyuser(haptictype:repeathandler:)
@@ -68,5 +84,9 @@ I found no good data on how many shift workers nap.
 [thim]: https://pubmed.ncbi.nlm.nih.gov/33438575/
 [mslt]: https://pubmed.ncbi.nlm.nih.gov/37442016/
 [brooks]: https://pubmed.ncbi.nlm.nih.gov/16796222/
+[leong]: https://pubmed.ncbi.nlm.nih.gov/36775965/
+[hilditch]: https://pubmed.ncbi.nlm.nih.gov/26715234/
+[dutheil]: https://pubmed.ncbi.nlm.nih.gov/34639511/
+[niosh]: https://archive.cdc.gov/www_cdc_gov/niosh/work-hour-training-for-nurses/longhours/mod7/05.html
 [pew]: https://www.pewresearch.org/social-trends/2009/07/29/nap-time/
 [sf]: https://www.sleepfoundation.org/sleep-news/who-is-napping-and-how-long-are-naps
