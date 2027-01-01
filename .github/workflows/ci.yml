@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Check style
-        run: xcrun swift-format lint --strict --recursive PhoneApp WatchApp Shared Packages
+        run: xcrun swift-format lint --strict --recursive PhoneApp WatchApp WatchShared WatchWidgets Shared StoreTests Packages
       - name: Test NapCore
         run: swift test --package-path Packages/NapCore
 
