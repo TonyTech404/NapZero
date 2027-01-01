@@ -35,14 +35,14 @@ One test app. Steps 1 to 5 are built; the experiments in steps 4 to 6 need real 
 5. iPhone app: backup alarm, last 7 naps, setup check (built)
 6. Siesta Pro, a one-time purchase: every nap, trends, best nap length, saved breaks, nap advice after a short sleep and export (built, not on sale)
 7. TestFlight with 20 to 30 people
-8. Privacy policy, App Store page, published test results
+8. [Privacy policy](PRIVACY.md) (written, also in the iPhone app), App Store page, published test results
 
 Before the App Store build:
 
 - Remove the `TEST_VERSION` setting from `project.yml`. It lets testers try Pro without buying it
 - Create the Pro purchase in App Store Connect and test it on a real iPhone
-- Write the privacy policy before asking testers for Health access. Apple requires one
-- Check if nap logs, and the sleep hours in Apple's own WatchConnectivity files, should be left out of iCloud backups
+- Read the privacy policy again and update it. It describes the test version, which keeps wrist movement
+- Stop keeping wrist movement after a nap, or ask the user first
 - Check that nobody has a trademark on Siesta for something similar
 - Choose the final app ID. The test version still uses `com.napzero.prototype`, from its first name, so updates keep their settings and nap logs
 - Check that the spare Siri name "Nap Time" fits [Apple's rules](https://developer.apple.com/documentation/sirikit/specifying-synonyms-for-your-app-name)

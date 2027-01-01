@@ -43,7 +43,7 @@ A nap app that fails to wake you is worse than none, so reliability comes before
 
 ## Built with
 
-Swift, SwiftUI and Swift concurrency with strict checking. WatchKit extended runtime sessions, Core Motion, AlarmKit, WidgetKit, App Intents, Swift Charts, StoreKit 2 and WatchConnectivity. No third-party code, no backend, no accounts and no tracking.
+Swift, SwiftUI and Swift concurrency with strict checking. WatchKit extended runtime sessions, Core Motion, AlarmKit, WidgetKit, App Intents, Swift Charts, StoreKit 2 and WatchConnectivity. No third-party code, no backend, no accounts and no tracking. [Privacy policy](docs/PRIVACY.md)
 
 ```
 Packages/NapCore/   Alarm rules, sleep detection and nap logs. No UI, sensors or clock
@@ -52,6 +52,7 @@ WatchWidgets/       Watch face button and Control Center button
 WatchShared/        Code the watch app and its widgets share
 PhoneApp/           iPhone backup alarm, nap history, nap advice, trends and saved breaks
 Shared/             Colors and the break bar, used by both apps
+WatchTests/         Runs the real nap code against stand-in alarms
 StoreTests/         Purchase tests that run on the Mac
 project.yml         Generates the Xcode project
 ```

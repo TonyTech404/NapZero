@@ -89,6 +89,9 @@ Only a real iPhone and watch can show:
 
 ### Found along the way
 
+- **Opening the watch app could silence a ringing iPhone (fixed).** If the app restarted after the iPhone's backup time, it treated the nap as over and cancelled the alarm, although nobody had stopped it. Found by reading the alarm code again, never seen on a watch.
+- **Ending a nap early could look like a broken alarm (fixed).** If watchOS answered at once, the app would have warned "Siesta stopped early". Found the same way.
+- **The watch app crashed the first time it was opened on watchOS 27.3 (fixed).** The welcome page opened on top of the first screen while that screen was taking over the Digital Crown. Every first opening crashed in the 27.3 simulator and none did in 26.5. The welcome page now comes before the first screen instead of on top of it. New versions should always be tried from a fresh install on the newest watchOS.
 - **Siri couldn't understand the app's first name, NapZero.** On a real watch it heard "Napsira", "Nazira" and "Napaster", even after the app gave it other spellings and how they sound. So the app became Siesta, which Siri understood on the same watch. "Nap Time" is the spare name.
 - **Siri has not started a nap on a real watch yet.** It understood the name, but the watch had no nap log afterwards, and even a nap ended after a few seconds leaves one. The app now notes the last time Siri or the button asked for a nap and what it answered, so the next try should show why.
 - **Installing a new version during a nap stops the main alarm** and brings up the watchOS warning below. Seen when a test build was installed mid-nap. Whether the App Store can update an app during a nap is unknown, so this needs an answer before release.
@@ -100,15 +103,36 @@ Only a real iPhone and watch can show:
 
 ## Automated tests
 
-Run with `swift test --package-path Packages/NapCore` (68 tests, a few seconds). They cover NapCore only. The list below is the full target: time zone changes, real recorded naps and the session cases are not automated yet.
+| Tests | Covers | Command |
+|---|---|---|
+| 70 in NapCore | Alarm rules, detection, nap advice, statistics | `swift test --package-path Packages/NapCore` |
+| 16 in WatchTests | The real nap code, from Start to Stop, with stand-in alarms | See below |
+| 6 in StoreTests | Purchases | Under Purchases |
 
-These run on the Mac and need no watch.
+GitHub runs the first two after every push. WatchTests needs a watch simulator. Pick one from the list and use its ID, because names can appear twice:
+
+```bash
+xcrun simctl list devices available | grep "Apple Watch"
+xcodebuild test -project Siesta.xcodeproj -scheme SiestaWatch -destination "id=SIMULATOR_ID"
+```
+
+What they check:
+
+- A backup is only called "on" after the system confirmed it
+- Stopping the alarm or waking up early cancels both backups, even if the iPhone answers late
+- A broken session, an alarm nobody stops, and a relaunch never cancel a backup
+- A session handed over late rings at once, and an alarm cut off by a relaunch rings again
+- Ending a nap early always gives one vibration and never a false "stopped early" warning
+
+The two fixed bugs under "Found along the way" were put back on purpose, and the tests failed as they should.
+
+Still not automated: real recorded naps, and someone changing the clock by hand during a nap. The list below is the full target.
 
 **Alarm rules**
 - Alarm is the earliest of nap end, deadline and session limit
 - Deadline shorter than the nap
 - Sleep detected late, never, or before the session started
-- Time zone or clock change during a nap
+- Back by on the nights the clock changes
 
 **Detection**
 - Recorded naps replayed from files, including rests with no sleep

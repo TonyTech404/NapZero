@@ -59,6 +59,7 @@ In order of preference:
 
 - Layers 2 and 3 are set when you tap Start, never later.
 - Only the user can cancel them, by stopping the alarm or tapping I'm awake. If the app crashes, or the alarm rings until Apple's time limit, both stay on.
+- Opening the app again doesn't count as being awake. If an alarm should have rung by then, the app asks "Are you up?" and leaves the backups alone until the user answers.
 - Stopping the watch alarm cancels both. If the cancel message can't reach the iPhone, the iPhone rings. An extra alarm is better than a missed one.
 - If a layer can't be set, the start screen says so: "iPhone backup off".
 - The 5-minute get-up buffer covers these delays, so even layer 3 fires before the Back by time.
@@ -100,6 +101,7 @@ Siesta/
   WatchShared/          What the watch app and its widgets both need
   PhoneApp/             Backup alarm, nap history, nap advice, Pro
   Shared/               Colors and the break bar
+  WatchTests/           Nap and alarm tests, run in a watch simulator
   StoreTests/           Purchase tests, run on the Mac
   project.yml           Generates Siesta.xcodeproj
   docs/
@@ -107,6 +109,7 @@ Siesta/
 
 - **NapCore** has no Apple hardware dependencies, so its tests run on the Mac in seconds. Time is passed in, never read from the system clock.
 - **Storage:** one JSON file per nap, sent to the iPhone through WatchConnectivity. The nap in progress is saved at every event, so a relaunch can pick it up. The history screens read these files directly, without a database.
+- **Everything a nap asks of the system goes through `NapSystem`:** the alarm session, both backups, its log files and the watch face. Tests replace it, so they run the real nap code without real alarms and can't reach a real nap.
 - **No third-party code.**
 
 ## Watch face, Siri and the Action button
@@ -164,8 +167,11 @@ The purchase tests run on the Mac, because the StoreKit test store doesn't work 
 
 ## Privacy
 
-- Motion data stays on the watch and is deleted after the nap is scored, except in the test app, which keeps it so naps can be replayed.
-- Only nap summaries are kept.
+What users are told is in [PRIVACY.md](PRIVACY.md). The iPhone app shows that same file.
+
+- The test app keeps each nap's motion data on both devices, so naps can be replayed. Version 1.0 should delete it once the nap is scored and keep only the summary.
+- **Naps stay out of backups.** Logs, and the folders where Apple's WatchConnectivity keeps its messages, are marked with `isExcludedFromBackup`. Apple calls this [guidance, not a guarantee](https://developer.apple.com/documentation/foundation/optimizing-your-app-s-data-for-icloud-backup), and saving a file can clear the mark, so it is set after every save. The price: a new iPhone starts without old naps.
+- Each app and the watch face extension has a privacy manifest. Apple refuses uploads without one. They say that nothing is collected, and why the app uses settings storage, file dates and the uptime clock.
 - Sleep hours from Health stay in the iPhone's memory and are never written to the app's files. Hours typed in go to the caches folder, which iCloud doesn't back up. The watch gets the rounded hours and doesn't save them, but Apple's own WatchConnectivity keeps its latest message on both devices.
 - No network requests of our own.
 - No iCloud sync, because Apple bans storing personal health information there.
