@@ -1,6 +1,6 @@
 # NapZero design
 
-**Status:** approved 1 January 2027. The watch and iPhone screens are in the test app. The Apple features marked version 1.0 are not built yet, except double tap.
+**Status:** approved 1 January 2027. The watch and iPhone screens are in the test app. The Apple features marked version 1.0 are built and tested in the simulator only.
 
 ## The idea: the break bar
 
@@ -48,8 +48,8 @@ Five ideas are drawn side by side in [logo-ideas.png](design/logo-ideas.png). Th
 
 | Feature | Plan | Limit |
 |---|---|---|
-| Watch face button | Version 1.0. Shows "Alarm by" during a nap | Tapping opens the app, which starts the nap |
-| Siri | Version 1.0 | Must open the app to start a nap |
+| Watch face button | Version 1.0. Shows "Alarm by" during a nap | Tapping opens the app. It doesn't start a nap, because faces get tapped by accident |
+| Siri | Version 1.0. "Start a nap with NapZero" uses the times on the first screen and says when the alarm is | Must open the app to start a nap |
 | Control Center and Action button | Version 1.0, one control for both | Must open the app. The Action button is on Ultra models only |
 | Double tap on Start nap | In the test app, needs a real watch to check. Never on Stop, so it can't be stopped by accident | Series 9, Ultra 2, SE 3 and later |
 | Smart Stack | After version 1.0, near your usual break | watchOS decides when to show it |
@@ -59,6 +59,14 @@ Five ideas are drawn side by side in [logo-ideas.png](design/logo-ideas.png). Th
 **Why everything opens the app:** an alarm session can only be scheduled while the app is active ([Apple](https://developer.apple.com/documentation/watchkit/using-extended-runtime-sessions)). A button that seems to start a nap without opening NapZero would leave the user with no main alarm.
 
 **Why the watch face matters:** the app usually stays on screen for about two minutes after the wrist drops, then the watch face returns ([Apple](https://developer.apple.com/documentation/watchos-apps/designing-your-app-for-the-always-on-state)).
+
+## The iPhone app
+
+- **Naps:** whether the backup alarm works, then the last 7 naps. Everything about waking up is free.
+- **Trends (Pro):** one chart for sleep and one for the time to fall asleep. Holding a bar shows its numbers. Each chart has one color and one scale.
+- **Best nap length (Pro):** compares how you felt after each length, and only after 3 rated naps at two or more lengths. If lengths are close, it names them all.
+- **My breaks (Pro):** saved pairs of break and sleep length. Tapping one on the watch sets both fields, and the user still taps Start.
+- Pro rows are visible but locked, with one page that explains them. No pop-ups and no reminders to buy.
 
 ## What we can't design
 

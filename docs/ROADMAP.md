@@ -31,10 +31,17 @@ One test app. Steps 1 to 5 are built; the experiments in steps 4 to 6 need real 
 1. Nap setup screen with Sleep and Back by (in the test app)
 2. All three alarm layers (in the test app)
 3. After-nap result and rating (in the test app)
-4. Start from the watch face, Siri and the Action button
-5. iPhone app: backup alarm, last 7 naps, setup check
-6. TestFlight with 20 to 30 people
-7. Privacy policy, App Store page, published test results
+4. Start from Siri, Control Center and the Action button, and a watch face button that opens the app (built)
+5. iPhone app: backup alarm, last 7 naps, setup check (built)
+6. NapZero Pro, a one-time purchase: every nap, trends, best nap length, saved breaks and export (built, not on sale)
+7. TestFlight with 20 to 30 people
+8. Privacy policy, App Store page, published test results
+
+Before the App Store build:
+
+- Remove the `TEST_VERSION` setting from `project.yml`. It lets testers try Pro without buying it
+- Create the Pro purchase in App Store Connect and test it on a real iPhone
+- Change the app name from "NapZero Test"
 
 **Decision:** release only if there were no missed alarms in 100 test naps.
 
@@ -42,10 +49,12 @@ One test app. Steps 1 to 5 are built; the experiments in steps 4 to 6 need real 
 
 Candidates, in order of preference:
 
-1. Detection tuned to you, and your best nap length
+1. Detection tuned to you. It changes when the alarm rings, so it needs many real naps first
 2. Saving confirmed naps to Apple Health
 3. Heart rate as extra evidence
 4. Suggested naps at your usual break time
 5. Wear OS
+
+Nothing that affects waking up will ever be part of Pro.
 
 Not planned: AI features, calendar integration, soundscapes, sleep stages.

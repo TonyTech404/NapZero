@@ -96,14 +96,39 @@ This way a detection bug can't block an alarm, and any real nap can be replayed 
 NapZero/
   Packages/NapCore/     Detection, alarm rules, nap model. No UI, no sensors.
   WatchApp/             Screens, motion, smart alarm, watch notification
-  PhoneApp/             Backup alarm, received logs
+  WatchWidgets/         Watch face button and Control Center button
+  WatchShared/          What the watch app and its widgets both need
+  PhoneApp/             Backup alarm, nap history, Pro
+  Shared/               Colors and the break bar
+  StoreTests/           Purchase tests, run on the Mac
   project.yml           Generates NapZero.xcodeproj
   docs/
 ```
 
 - **NapCore** has no Apple hardware dependencies, so its tests run on the Mac in seconds. Time is passed in, never read from the system clock.
-- **Storage:** one JSON file per nap, sent to the iPhone through WatchConnectivity. The nap in progress is saved at every event, so a relaunch can pick it up. SwiftData can wait until there is a history screen.
+- **Storage:** one JSON file per nap, sent to the iPhone through WatchConnectivity. The nap in progress is saved at every event, so a relaunch can pick it up. The history screens read these files directly, without a database.
 - **No third-party code.**
+
+## Watch face, Siri and the Action button
+
+- **Starting a nap always opens the app**, because watchOS only accepts an alarm session from an app on screen. If the app doesn't get there within 5 seconds, no nap starts and the user is told so.
+- **A running nap is never replaced.** The app loads any saved nap before it accepts a start from Siri or a button, and then answers with that nap's alarm time.
+- **The watch face only displays.** The app writes one small value, the alarm time, to a shared App Group. The face reads it and goes back to "Set up a nap" by itself once the time has passed. No alarm depends on it.
+
+## Saved breaks
+
+The iPhone sends the list with `updateApplicationContext`, which always delivers the latest version. Alarms never travel this way. An empty or missing list changes nothing about a nap.
+
+## Purchases
+
+StoreKit 2 with one non-consumable product and no server. Pro lives only on the iPhone. The watch doesn't know about it, so a purchase problem can't affect an alarm.
+
+Two things we found while testing:
+
+- **Right after buying, Apple's list of purchases can be about 0.4 seconds behind.** Checking only the list left Pro locked. The app now goes by the purchase itself.
+- **Refunds and late approvals only arrive when the app asks.** So it asks each time it opens. A failed check never locks Pro.
+
+The purchase tests run on the Mac, because the StoreKit test store doesn't work from the command line on iOS 26.5 and 27.3 simulators ([reports](https://developer.apple.com/forums/thread/826971)).
 
 ## Minimum versions
 

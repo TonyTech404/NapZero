@@ -60,19 +60,25 @@ Tested 1 January 2027 on paired Apple Watch SE 3 and iPhone 17 simulators, versi
 | App closes while ringing, then reopens | Rings again by itself. Backups stay on |
 | Ending a nap early during the session | No system warning |
 | New screens (1 January): pretend nap, ending early, both questions, warnings, iPhone alarm on a locked iPhone | All worked. The alarm also rang while a watchOS permission question was still open |
-| Sending logs to the iPhone | **Not testable.** The watch simulator says "sent" but nothing arrives ([reports](https://developer.apple.com/forums/thread/713512)) |
+| Starting from Siri or the Control Center button (run from a script) | Uses the times on the first screen. Both backups were set. A second start during a nap changed nothing |
+| Watch restarted in the middle of a nap | The nap, its alarm time and both backups were still there |
+| Watch face button | Shows "Alarm by" during a nap, and "Set up a nap" as soon as it ends |
+| No link to the iPhone | The watch showed "iPhone backup is off". The main alarm and the watch backup still rang |
+| Sending logs to the iPhone | **Not testable.** The simulator [doesn't support file transfers](https://developer.apple.com/documentation/watchconnectivity/wcsession/transferfile(_:metadata:)) |
+| Ending a nap while the iPhone is out of reach | **Not testable.** The cancel message waits in a queue that the simulator [doesn't support](https://developer.apple.com/documentation/watchconnectivity/wcsession/transferuserinfo(_:)). Until it arrives, the iPhone keeps its alarm |
 
 ### Found along the way
 
 - **Installing a new version during a nap stops the main alarm** and brings up the watchOS warning below. Seen when a test build was installed mid-nap. Whether the App Store can update an app during a nap is unknown, so this needs an answer before release.
 - **A session that ends without a vibration triggers a watchOS warning** that offers to switch off the app's background sessions. Accepting would disable the main alarm. So ending a nap early plays one short vibration.
 - **The iPhone link can take several seconds after launch.** The watch keeps trying for about 35 seconds, and shows "off" until the iPhone confirms.
+- **The watch face list can be out of date after an install.** NapZero appeared in it only after the simulated watch restarted.
 - **watchOS accepts notifications it will never show.** The app checks permission before it says "Watch backup on".
 - **watchOS hides an app's notifications while it is open**, so the backup asks to be shown anyway. In that case the banner took up to 15 seconds to appear.
 
 ## Automated tests
 
-Run with `swift test --package-path Packages/NapCore` (34 tests, a few seconds). They cover NapCore only. The list below is the full target: time zone changes, real recorded naps and the session cases are not automated yet.
+Run with `swift test --package-path Packages/NapCore` (50 tests, a few seconds). They cover NapCore only. The list below is the full target: time zone changes, real recorded naps and the session cases are not automated yet.
 
 These run on the Mac and need no watch.
 
@@ -87,6 +93,15 @@ These run on the Mac and need no watch.
 - Gaps, no data at all, and data arriving late
 - Watch taken off mid-nap (perfectly still, no breathing motion)
 - Waking briefly and falling asleep again
+
+**Purchases**
+
+Six tests cover finding the product, buying, reopening the app, refunds, a parent approving later and a failed purchase. They use Apple's local test store and a made-up price, so nothing is charged. They run on the Mac:
+
+```bash
+xcodebuild test -project NapZero.xcodeproj -scheme StoreTests -destination "platform=macOS" \
+  CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
+```
 
 **Sleep lab data**
 
