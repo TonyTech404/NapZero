@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Style and core tests
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check style
+        run: xcrun swift-format lint --strict --recursive PhoneApp WatchApp Shared Packages
+      - name: Test NapCore
+        run: swift test --package-path Packages/NapCore
+
+  apps:
+    name: Build watch and iPhone apps
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate the Xcode project
+        run: xcodegen
+      # Build only. Running on a simulator needs signing, or watchOS refuses the alarm session.
+      - name: Build
+        run: >
+          xcodebuild build
+          -project NapZero.xcodeproj
+          -scheme NapZero
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO
