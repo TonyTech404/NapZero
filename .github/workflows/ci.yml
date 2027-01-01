@@ -38,7 +38,7 @@ jobs:
       - name: Build
         run: >
           xcodebuild build
-          -project NapZero.xcodeproj
-          -scheme NapZero
+          -project Siesta.xcodeproj
+          -scheme Siesta
           -destination 'generic/platform=iOS Simulator'
           CODE_SIGNING_ALLOWED=NO

@@ -10,7 +10,7 @@ enum BackupAlarm {
         case alreadyCancelled
         var errorDescription: String? {
             switch self {
-            case .notAllowed: "Open NapZero on your iPhone and allow alarms."
+            case .notAllowed: "Open Siesta on your iPhone and allow alarms."
             case .alreadyCancelled: "This nap already ended."
             }
         }

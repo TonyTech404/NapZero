@@ -20,7 +20,7 @@ do {
         "Nap \(log.start.formatted())\(log.kind == .nap ? "" : " (\(log.kind.rawValue))") on \(log.device), watchOS \(log.systemVersion)"
     )
     print("Planned session \(clock(log.plan.sessionStart)), latest wake \(clock(log.plan.latestWake))")
-    print("Woken \(clock(log.wokenAt)) (\(log.wakeReason?.rawValue ?? "not woken by NapZero"))")
+    print("Woken \(clock(log.wokenAt)) (\(log.wakeReason?.rawValue ?? "not woken by Siesta"))")
     print("You said: slept \(log.answers.slept?.rawValue ?? "-"), feeling \(log.answers.feeling?.rawValue ?? "-")")
     if let start = log.batteryAtStart, let end = log.batteryAtEnd {
         print("Battery used: \(percent(Double(start - end)))")

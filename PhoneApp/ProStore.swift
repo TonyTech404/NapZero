@@ -1,7 +1,7 @@
 import Observation
 import StoreKit
 
-/// NapZero Pro: one purchase, kept by Apple. Nothing here can affect an alarm.
+/// Siesta Pro: one purchase, kept by Apple. Nothing here can affect an alarm.
 @MainActor @Observable
 final class ProStore {
     static let shared = ProStore()

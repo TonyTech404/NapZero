@@ -39,7 +39,7 @@ func fixedGuess(_ blocks: [MotionBlock]) -> SleepEstimate { .asleep(since: 10 * 
 var noSettling = SleepEstimator.Settings()
 noSettling.settleTime = 0
 let methods: [(name: String, estimate: ([MotionBlock]) -> SleepEstimate)] = [
-    ("NapZero", SleepEstimator().estimate),
+    ("Siesta", SleepEstimator().estimate),
     ("From the first still", SleepEstimator(settings: noSettling).estimate),
     ("Fixed 10 min guess", fixedGuess),
 ]

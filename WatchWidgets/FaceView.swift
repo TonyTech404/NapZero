@@ -73,7 +73,7 @@ struct FaceView: View {
 
     private var title: String {
         switch glance {
-        case .ready: "NapZero"
+        case .ready: "Siesta"
         case .alarm(_, let isLatest, _): isLatest ? "Alarm by" : "Alarm at"
         case .backup: "Backup alarm"
         case .noAlarm: "No alarm set"
@@ -83,7 +83,7 @@ struct FaceView: View {
     private var detail: String {
         switch glance {
         case .ready: "Set up a nap"
-        case .noAlarm: "Open NapZero"
+        case .noAlarm: "Open Siesta"
         case .alarm, .backup: time ?? ""
         }
     }

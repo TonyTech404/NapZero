@@ -12,13 +12,13 @@ enum QuickStart {
             try? await Task.sleep(for: .milliseconds(100))
         }
         guard WKApplication.shared().applicationState == .active else {
-            return "No nap started. Open NapZero and tap Start nap."
+            return "No nap started. Open Siesta and tap Start nap."
         }
-        guard UserDefaults.standard.bool(forKey: "hasSeenSetup") else { return "First, set up your alarms in NapZero." }
+        guard UserDefaults.standard.bool(forKey: "hasSeenSetup") else { return "First, set up your alarms in Siesta." }
 
         switch controller.phase {
         case .waiting, .watching, .ringing: return running(controller.log) ?? "Your nap has already started."
-        case .problem where controller.log != nil: return "Your last nap needs a look. Open NapZero."
+        case .problem where controller.log != nil: return "Your last nap needs a look. Open Siesta."
         case .finished: await controller.leaveResult()
         case .problem: controller.dismissProblem()
         case .ready: break
@@ -33,7 +33,7 @@ enum QuickStart {
     }
 }
 
-struct NapZeroShortcuts: AppShortcutsProvider {
+struct SiestaShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: StartNapIntent(),

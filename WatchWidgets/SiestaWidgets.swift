@@ -4,7 +4,7 @@ import SwiftUI
 import WidgetKit
 
 @main
-struct NapZeroWidgets: WidgetBundle {
+struct SiestaWidgets: WidgetBundle {
     var body: some Widget {
         FaceWidget()
         StartNapControl()
@@ -20,7 +20,7 @@ struct StartNapControl: ControlWidget {
             }
         }
         .displayName("Start nap")
-        .description("Opens NapZero and starts your nap.")
+        .description("Opens Siesta and starts your nap.")
     }
 }
 
@@ -31,8 +31,8 @@ struct FaceWidget: Widget {
         StaticConfiguration(kind: "Face", provider: FaceProvider()) { entry in
             FaceView(glance: entry.glance).containerBackground(.clear, for: .widget)
         }
-        .configurationDisplayName("NapZero")
-        .description("Opens NapZero. During a nap it shows your latest alarm.")
+        .configurationDisplayName("Siesta")
+        .description("Opens Siesta. During a nap it shows your latest alarm.")
         .supportedFamilies([.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline])
     }
 }

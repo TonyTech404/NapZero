@@ -94,14 +94,14 @@ struct ContentView: View {
                         }
                     }
                 }
-                Section("NapZero Pro") {
+                Section("Siesta Pro") {
                     ProLink("Trends and best length", "chart.bar.fill", isOffering: $isOffering) {
                         TrendsView(logs: model.logs)
                     }
                     ProLink("My breaks", "cup.and.saucer.fill", isOffering: $isOffering) { BreaksView() }
                     if ProStore.shared.isUnlocked {
                         ShareLink(
-                            item: NapSpreadsheet(logs: model.logs), preview: SharePreview("NapZero naps.csv")
+                            item: NapSpreadsheet(logs: model.logs), preview: SharePreview("Siesta naps.csv")
                         ) {
                             RowLabel("Export naps", "square.and.arrow.up")
                         }
@@ -186,7 +186,7 @@ private struct LockedRow: View {
                 Image(systemName: "lock.fill").font(.footnote).foregroundStyle(.secondary)
             }
         }
-        .accessibilityLabel("\(title), part of NapZero Pro")
+        .accessibilityLabel("\(title), part of Siesta Pro")
     }
 }
 

@@ -124,7 +124,7 @@ final class NapController: NSObject {
         Task {
             await history.startRecording(for: plan.phoneBackup.timeIntervalSinceNow + 300)
             let failure = await WatchNotifications.schedule(
-                id: id, at: plan.watchBackup, title: "Time to get up", body: "This is NapZero's backup alarm."
+                id: id, at: plan.watchBackup, title: "Time to get up", body: "This is Siesta's backup alarm."
             )
             guard self.log?.id == id, phase != .finished else {
                 // The nap ended while watchOS was still answering.
@@ -498,7 +498,7 @@ extension NapController: WKExtendedRuntimeSessionDelegate {
             session = nil
             failMainAlarm(detail)
             _ = await WatchNotifications.schedule(
-                id: UUID(), at: .now, title: "NapZero stopped early", body: "Open NapZero to check your backup alarm."
+                id: UUID(), at: .now, title: "Siesta stopped early", body: "Open Siesta to check your backup alarm."
             )
         default:
             break

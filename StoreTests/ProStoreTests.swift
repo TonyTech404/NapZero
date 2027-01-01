@@ -14,7 +14,7 @@ final class ProStoreTests: XCTestCase {
     private var listener: Task<Void, Never>?
 
     override func setUp() async throws {
-        session = try SKTestSession(configurationFileNamed: "NapZero")
+        session = try SKTestSession(configurationFileNamed: "Siesta")
         session.resetToDefaultState()
         session.disableDialogs = true
         session.clearTransactions()

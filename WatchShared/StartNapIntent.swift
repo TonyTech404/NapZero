@@ -5,7 +5,7 @@ import AppIntents
 /// It always opens the app, because watchOS only accepts an alarm session from an app that is on screen.
 struct StartNapIntent: AppIntent {
     static let title: LocalizedStringResource = "Start nap"
-    static let description = IntentDescription("Opens NapZero and starts a nap with the times on its first screen.")
+    static let description = IntentDescription("Opens Siesta and starts a nap with the times on its first screen.")
     static let supportedModes: IntentModes = .foreground(.immediate)
 
     /// Set by the app at launch. The watch face extension knows this intent but never runs it.
@@ -13,7 +13,7 @@ struct StartNapIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let answer = await Self.start?() ?? "Open NapZero to start your nap."
+        let answer = await Self.start?() ?? "Open Siesta to start your nap."
         return .result(dialog: "\(answer)")
     }
 }

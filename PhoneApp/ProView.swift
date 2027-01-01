@@ -12,7 +12,7 @@ struct ProView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("NapZero Pro").font(.largeTitle.bold())
+                        Text("Siesta Pro").font(.largeTitle.bold())
                         Text("For people who nap often. Pay once, no subscription.").foregroundStyle(.secondary)
                     }
                     VStack(alignment: .leading, spacing: 18) {
@@ -44,7 +44,7 @@ struct ProView: View {
     private var footer: some View {
         VStack(spacing: 10) {
             if store.isOwned {
-                Label("You have NapZero Pro", systemImage: "checkmark.circle.fill").font(.headline)
+                Label("You have Siesta Pro", systemImage: "checkmark.circle.fill").font(.headline)
             } else {
                 if let message { Text(message).font(.footnote).foregroundStyle(.secondary) }
                 if let product = store.product {

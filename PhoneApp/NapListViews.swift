@@ -32,7 +32,7 @@ struct NapSpreadsheet: Transferable {
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .commaSeparatedText) { Data(NapExport.csv($0.logs).utf8) }
-            .suggestedFileName("NapZero naps.csv")
+            .suggestedFileName("Siesta naps.csv")
     }
 }
 

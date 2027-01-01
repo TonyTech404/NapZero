@@ -1,4 +1,4 @@
-name: NapZero
+name: Siesta
 options:
   bundleIdPrefix: com.napzero
   deploymentTarget: { iOS: "26.0", watchOS: "26.0" }
@@ -23,14 +23,14 @@ settings:
     Debug: { SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG TEST_VERSION }
     Release: { SWIFT_ACTIVE_COMPILATION_CONDITIONS: TEST_VERSION }
 targets:
-  NapZero:
+  Siesta:
     type: application
     platform: iOS
     sources: [PhoneApp, Shared]
     dependencies:
       - package: NapCore
         product: NapCore
-      - target: NapZeroWatch
+      - target: SiestaWatch
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.napzero.prototype
@@ -38,28 +38,26 @@ targets:
     info:
       path: PhoneApp/Info.plist
       properties:
-        CFBundleDisplayName: NapZero Test
+        CFBundleDisplayName: Siesta
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # Names for Siri only. Apple allows three, and both apps need the same list.
-        # Siri mishears "NapZero". "Nap Time" works, and "Siesta" is being tried as the new name.
         INAlternativeAppNames: &siriNames
           - { INAlternativeAppName: Siesta, INAlternativeAppNamePronunciationHint: see ess tuh }
           - { INAlternativeAppName: Nap Time, INAlternativeAppNamePronunciationHint: nap time }
-          - { INAlternativeAppName: NapZero, INAlternativeAppNamePronunciationHint: nap zero }
-        NSAlarmKitUsageDescription: NapZero sets a backup alarm on your iPhone in case your watch can't wake you.
+        NSAlarmKitUsageDescription: Siesta sets a backup alarm on your iPhone in case your watch can't wake you.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-  NapZeroWatch:
+  SiestaWatch:
     type: application
     platform: watchOS
     sources: [WatchApp, WatchShared, Shared]
     dependencies:
       - package: NapCore
         product: NapCore
-      - target: NapZeroWatchWidgets
+      - target: SiestaWatchWidgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.napzero.prototype.watchkitapp
@@ -68,20 +66,20 @@ targets:
     info:
       path: WatchApp/Info.plist
       properties:
-        CFBundleDisplayName: NapZero Test
+        CFBundleDisplayName: Siesta
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.napzero.prototype
         WKRunsIndependentlyOfCompanionApp: true
         WKBackgroundModes: [alarm]
-        NSMotionUsageDescription: NapZero uses wrist movement to estimate when you fall asleep.
+        NSMotionUsageDescription: Siesta uses wrist movement to estimate when you fall asleep.
         INAlternativeAppNames: *siriNames
     entitlements:
-      path: WatchApp/NapZeroWatch.entitlements
+      path: WatchApp/SiestaWatch.entitlements
       properties: &group
         com.apple.security.application-groups: [group.com.napzero.prototype]
-  NapZeroWatchWidgets:
+  SiestaWatchWidgets:
     type: app-extension
     platform: watchOS
     sources: [WatchWidgets, WatchShared, Shared]
@@ -96,13 +94,13 @@ targets:
     info:
       path: WatchWidgets/Info.plist
       properties:
-        CFBundleDisplayName: NapZero Test
+        CFBundleDisplayName: Siesta
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
-      path: WatchWidgets/NapZeroWatchWidgets.entitlements
+      path: WatchWidgets/SiestaWatchWidgets.entitlements
       properties: *group
   # Tests the purchase code on the Mac. Neither target is part of the apps.
   StoreTestHost:
@@ -115,15 +113,15 @@ targets:
     type: bundle.unit-test
     platform: macOS
     deploymentTarget: "26.0"
-    sources: [StoreTests/ProStoreTests.swift, { path: StoreTests/NapZero.storekit, buildPhase: resources }]
+    sources: [StoreTests/ProStoreTests.swift, { path: StoreTests/Siesta.storekit, buildPhase: resources }]
     dependencies: [{ target: StoreTestHost }]
     settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.napzero.storetests, GENERATE_INFOPLIST_FILE: "YES" } }
 schemes:
-  NapZero:
-    build: { targets: { NapZero: all, NapZeroWatch: all } }
-    run: { config: Debug, storeKitConfiguration: StoreTests/NapZero.storekit }
-  NapZeroWatch:
-    build: { targets: { NapZeroWatch: all } }
+  Siesta:
+    build: { targets: { Siesta: all, SiestaWatch: all } }
+    run: { config: Debug, storeKitConfiguration: StoreTests/Siesta.storekit }
+  SiestaWatch:
+    build: { targets: { SiestaWatch: all } }
     run: { config: Debug }
   StoreTests:
     build: { targets: { StoreTestHost: all, StoreTests: [test] } }

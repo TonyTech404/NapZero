@@ -2,7 +2,7 @@ import SwiftUI
 import WatchKit
 
 @main
-struct NapZeroWatchApp: App {
+struct SiestaWatchApp: App {
     @WKApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @Environment(\.scenePhase) private var scenePhase
 

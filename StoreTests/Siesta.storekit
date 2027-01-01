@@ -11,12 +11,12 @@
       "localizations" : [
         {
           "description" : "All naps, trends, best nap length, saved breaks and export",
-          "displayName" : "NapZero Pro",
+          "displayName" : "Siesta Pro",
           "locale" : "en_US"
         }
       ],
       "productID" : "com.napzero.pro",
-      "referenceName" : "NapZero Pro",
+      "referenceName" : "Siesta Pro",
       "type" : "NonConsumable"
     }
   ],
