@@ -72,7 +72,7 @@ Tested 1 January 2027 on paired Apple Watch SE 3 and iPhone 17 simulators, versi
 
 ## Automated tests
 
-Run with `swift test --package-path Packages/NapCore` (33 tests, a few seconds). They cover NapCore only. The list below is the full target: time zone changes, real recorded naps and the session cases are not automated yet.
+Run with `swift test --package-path Packages/NapCore` (34 tests, a few seconds). They cover NapCore only. The list below is the full target: time zone changes, real recorded naps and the session cases are not automated yet.
 
 These run on the Mac and need no watch.
 
@@ -87,6 +87,16 @@ These run on the Mac and need no watch.
 - Gaps, no data at all, and data arriving late
 - Watch taken off mid-nap (perfectly still, no breathing motion)
 - Waking briefly and falling asleep again
+
+**Sleep lab data**
+
+`napbench` scores detection on 31 nights recorded with an Apple Watch in a sleep lab. It isn't part of the automated tests, because the data is a 550 MB download from [PhysioNet](https://physionet.org/content/sleep-accel/1.0.0/). Run it after any change to detection:
+
+```bash
+swift run -c release --package-path Packages/NapCore napbench <unzipped folder>
+```
+
+[The results so far](RESEARCH.md#testing-our-detection-on-sleep-lab-data)
 
 **Session**
 - Every path ends in an alarm or a cancel by the user

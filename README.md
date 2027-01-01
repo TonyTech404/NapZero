@@ -8,7 +8,7 @@ An Apple Watch nap alarm for people on a break. Your minutes count from when you
 
 ![Six NapZero screens: setting a nap, resting, the alarm and the result on Apple Watch, then the welcome and history screens on iPhone](docs/design/screens.png)
 
-> **Status: working prototype.** It runs on a real Apple Watch and iPhone, and both alarms rang in a first short test. No real nap has been tested yet, so sleep detection is unproven. [What is left to test](docs/TESTING.md)
+> **Status: working prototype.** It runs on a real Apple Watch and iPhone, and both alarms rang in a first short test. On recordings from a sleep lab, its alarm was typically 2.5 minutes off at bedtime. No real nap has been tested yet, so sleep detection is unproven. [What is left to test](docs/TESTING.md)
 
 ## The problem
 

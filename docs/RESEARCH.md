@@ -41,6 +41,36 @@ Checked on 1 January 2027.
 
 **What this means:** motion alone is a sound starting point. The main error will be calling someone asleep who is lying still and awake, which would wake them too early.
 
+### Testing our detection on sleep lab data
+
+On 1 January 2027 we ran NapZero's detection on [31 people who wore an Apple Watch in a sleep lab][lab]. Each time someone lay awake and then fell asleep became a pretend 20-minute nap, and our alarm was compared with the lab's.
+
+**At bedtime, the closest match to a nap** (31 people, asleep after 10.5 minutes, median):
+
+| Method | Average miss | Median miss | Within 5 min | Over 5 min early | Over 5 min late |
+|---|---|---|---|---|---|
+| Count from 5 minutes into the stillness (now) | 4.3 min | 2.5 min | 77% | 19% | 3% |
+| Count from the first still moment (before) | 6.6 min | 5.5 min | 48% | 48% | 3% |
+| Assume everyone sleeps after 10 minutes | 5.2 min | 4.0 min | 65% | 26% | 10% |
+
+**After waking in the night** (58 times, asleep after 2.75 minutes, median):
+
+| Method | Average miss | Median miss | Within 5 min | Over 5 min early | Over 5 min late |
+|---|---|---|---|---|---|
+| Count from 5 minutes into the stillness (now) | 4.3 min | 3.5 min | 81% | 3% | 16% |
+| Count from the first still moment (before) | 3.1 min | 2.0 min | 86% | 9% | 5% |
+| Assume everyone sleeps after 10 minutes | 6.9 min | 7.5 min | 26% | 7% | 67% |
+
+- **The first version was worse than a fixed guess at bedtime.** People lay still for several minutes before they slept, and it counted that as sleep.
+- **The change is a real improvement at bedtime:** 2.4 minutes closer on average (95% range 1.2 to 3.5, resampling people).
+- **It costs quick sleepers a little.** Someone who drops off within 2 or 3 minutes gets a slightly later alarm than before. It never passes the latest wake time.
+- **Beating the fixed guess at bedtime is likely, not proven.** It was better in 82% of resamples. The guess also knew the lab's average in advance, and it does badly for quick sleepers.
+- **How 5 minutes was chosen:** each person was scored with the wait that worked best for everyone else, using times awake of at least 5 minutes. That picked 5 minutes for 28 of 31 people. Anything from 4 to 7 works about as well.
+- **More tuning made it worse.** Searching thousands of settings fitted these people better, but did worse on people it hadn't seen (5.8 minutes). So the other settings stayed as they were.
+- **Limits:** these are nights in a lab, not naps on a break. Some motion is missing, and the worst miss was 20 minutes early, for someone who lay still and awake.
+
+Contains information from [Motion and heart rate from a wrist-worn wearable and labeled sleep from polysomnography][lab] (Walch, 2019), which is made available under the [ODC Attribution License][odc]. Original study: [Walch et al., 2019][walch].
+
 ## 3. Nap science
 
 - **Time to fall asleep:** 11.7 minutes on average in daytime sleep tests, across 4,058 healthy adults. ([meta-analysis][mslt])
@@ -65,6 +95,9 @@ The watch shows a short hint for each length. These are the sources behind them.
 - **Less certain:** the hints for 15, 25 and 45 minutes sit between tested lengths, so they are estimates.
 - **Limits:** these are small lab studies, mostly of young adults. Real breaks may differ.
 
+[lab]: https://physionet.org/content/sleep-accel/1.0.0/
+[odc]: https://opendatacommons.org/licenses/by/1-0/
+[walch]: https://doi.org/10.1093/sleep/zsz180
 [ext]: https://developer.apple.com/documentation/watchkit/using-extended-runtime-sessions
 [notify]: https://developer.apple.com/documentation/watchkit/wkextendedruntimesession/notifyuser(haptictype:repeathandler:)
 [rec]: https://developer.apple.com/documentation/coremotion/cmsensorrecorder/recordaccelerometer(forduration:)
