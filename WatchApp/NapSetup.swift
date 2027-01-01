@@ -35,14 +35,7 @@ final class NapSetup {
     /// Nil once it has passed.
     var backBy: Date? { savedBackBy.flatMap { $0 > .now ? $0 : nil } }
 
-    /// The picker only sets a time of day, so this takes the next time the clock shows it.
-    func setBackBy(_ choice: Date?) {
-        savedBackBy = choice.flatMap {
-            Calendar.current.nextDate(
-                after: .now, matching: Calendar.current.dateComponents([.hour, .minute], from: $0),
-                matchingPolicy: .nextTime)
-        }
-    }
+    func setBackBy(_ choice: Date?) { savedBackBy = choice.flatMap { NapRequest.backBy($0, after: .now) } }
 
     func use(_ saved: SavedBreak) {
         sleepMinutes = saved.sleepMinutes

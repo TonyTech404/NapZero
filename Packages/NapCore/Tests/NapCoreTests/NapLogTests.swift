@@ -53,6 +53,28 @@ import Testing
         #expect(log.nextBackup(after: plan.phoneBackup) == nil)
     }
 
+    @Test func anOpenNapIsNeverClosedWhileAnAlarmCouldStillMatter() throws {
+        let plan = try AlarmPlan(NapRequest(start: Date(timeIntervalSince1970: 1_800_000_000), sleepGoal: 20 * 60))
+        let open = NapLog(device: "test", systemVersion: "26", plan: plan)
+        #expect(open.resume(at: plan.sessionStart) == .waitForSession)
+        #expect(open.resume(at: plan.watchBackup) == .waitForSession)
+        // The iPhone alarm may be ringing right now.
+        #expect(open.resume(at: plan.phoneBackup + 1) == .askIfAwake)
+        #expect(open.resume(at: plan.phoneBackup + 30 * 60) == .askIfAwake)
+        #expect(open.resume(at: plan.phoneBackup + 31 * 60) == .closeQuietly)
+
+        var failed = open
+        failed.mainAlarmFailed = true
+        #expect(failed.resume(at: plan.sessionStart) == .mainAlarmFailed)
+        #expect(failed.resume(at: plan.phoneBackup + 1) == .askIfAwake)
+
+        var rang = open
+        rang.wokenAt = plan.latestWake
+        #expect(rang.resume(at: plan.latestWake + 5) == .askIfAwake)
+        rang.isEnded = true
+        #expect(rang.resume(at: plan.latestWake + 5) == .saveResult)
+    }
+
     @Test func recordingShareIgnoresTheNewestMinutes() {
         let check = NapLog.RecordingCheck(
             time: 18 * 60, samplesPerMinute: Array(repeating: 3000, count: 15) + [0, 0, 0])

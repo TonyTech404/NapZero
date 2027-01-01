@@ -89,6 +89,26 @@ public struct NapLog: Codable, Sendable, Identifiable, Equatable {
             .min()
     }
 
+    /// What to do with a nap that was still open when the app starts again.
+    public enum Resume: Sendable, Equatable {
+        /// The user had ended it. Only the result still has to be saved.
+        case saveResult
+        /// An alarm rang, or should have by now, and nobody stopped it. They may still be asleep.
+        case askIfAwake
+        case mainAlarmFailed
+        /// watchOS still has to hand over the alarm session.
+        case waitForSession
+        /// So long ago that no session can be left. Save it, without touching any alarm.
+        case closeQuietly
+    }
+
+    public func resume(at now: Date) -> Resume {
+        if isEnded { return .saveResult }
+        if now > plan.phoneBackup.addingTimeInterval(AlarmPlan.longestSession) { return .closeQuietly }
+        if wokenAt != nil || now > plan.phoneBackup { return .askIfAwake }
+        return mainAlarmFailed ? .mainAlarmFailed : .waitForSession
+    }
+
     /// Estimated time asleep when the alarm rang.
     public var timeAsleep: TimeInterval? {
         guard let asleepSince, let wokenAt, wokenAt > asleepSince else { return nil }

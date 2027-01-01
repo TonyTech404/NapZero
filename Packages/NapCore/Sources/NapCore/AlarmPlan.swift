@@ -16,6 +16,12 @@ public struct NapRequest: Codable, Sendable, Equatable {
         self.backBy = backBy
         self.getUpTime = getUpTime
     }
+
+    /// A time picker only gives an hour and a minute, so this is the next time the clock shows them.
+    public static func backBy(_ choice: Date, after now: Date, calendar: Calendar = .current) -> Date? {
+        calendar.nextDate(
+            after: now, matching: calendar.dateComponents([.hour, .minute], from: choice), matchingPolicy: .nextTime)
+    }
 }
 
 public enum PlanError: Error, Equatable {
@@ -34,8 +40,10 @@ public enum WakeReason: String, Codable, Sendable {
 
 /// Every alarm time for one nap. Fixed at the start and never moved later.
 public struct AlarmPlan: Codable, Sendable, Equatable {
-    /// Apple allows 30 minutes. The last minute is kept free so the alarm always starts in time.
-    public static let usableSession: TimeInterval = 29 * 60
+    /// Apple's limit for a smart alarm.
+    public static let longestSession: TimeInterval = 30 * 60
+    /// The last minute is kept free so the alarm always starts in time.
+    public static let usableSession: TimeInterval = longestSession - 60
     /// How long before the earliest possible alarm the session starts.
     public static let sessionLead: TimeInterval = 2 * 60
     public static let watchBackupDelay: TimeInterval = 60
