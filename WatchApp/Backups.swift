@@ -54,6 +54,11 @@ final class PhoneLink: NSObject, WCSessionDelegate, @unchecked Sendable {
     static let shared = PhoneLink()
     private var session: WCSession { .default }
 
+    /// Backups the user has ended, until the iPhone confirms it cancelled them. Saved, because just after
+    /// a restart watchOS can say the iPhone app is missing and throw every message away.
+    private static let unconfirmedKey = "unconfirmedCancels"
+    private let lock = NSLock()
+
     func activate() {
         session.delegate = self
         session.activate()
@@ -82,16 +87,46 @@ final class PhoneLink: NSObject, WCSessionDelegate, @unchecked Sendable {
         }
     }
 
+    /// Only for a backup the user has ended. Until this arrives the iPhone still rings,
+    /// which is the safe way round.
     func cancelBackup(id: UUID) {
+        changeUnconfirmed { $0 = Array(($0 + [id.uuidString]).suffix(5)) }
+        sendCancel(id)
+    }
+
+    private func sendCancel(_ id: UUID) {
         let message = BackupMessage.cancel(id: id).payload
         session.sendMessage(
             message,
-            replyHandler: { _ in },
+            replyHandler: { [weak self] _ in self?.confirm(id) },
             errorHandler: { [weak self] _ in
-                // Out of reach: queue it. If it arrives late the iPhone rings, which is the safe way round.
-                self?.session.transferUserInfo(BackupMessage.cancel(id: id).payload)
+                // Out of reach: queue it, once.
+                guard let session = self?.session,
+                    !session.outstandingUserInfoTransfers.contains(where: {
+                        BackupMessage(payload: $0.userInfo) == .cancel(id: id)
+                    })
+                else { return }
+                session.transferUserInfo(BackupMessage.cancel(id: id).payload)
             }
         )
+    }
+
+    private func sendCancelsAgain() {
+        guard session.activationState == .activated, session.isCompanionAppInstalled else { return }
+        changeUnconfirmed { _ in }.compactMap(UUID.init).forEach(sendCancel)
+    }
+
+    private func confirm(_ id: UUID) { changeUnconfirmed { $0.removeAll { $0 == id.uuidString } } }
+
+    @discardableResult
+    private func changeUnconfirmed(_ change: (inout [String]) -> Void) -> [String] {
+        lock.withLock {
+            let before = UserDefaults.standard.stringArray(forKey: Self.unconfirmedKey) ?? []
+            var ids = before
+            change(&ids)
+            if ids != before { UserDefaults.standard.set(ids, forKey: Self.unconfirmedKey) }
+            return ids
+        }
     }
 
     func send(_ file: URL) {
@@ -101,6 +136,15 @@ final class PhoneLink: NSObject, WCSessionDelegate, @unchecked Sendable {
 
     func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
         receive(session.receivedApplicationContext)
+        sendCancelsAgain()
+    }
+
+    func sessionReachabilityDidChange(_ session: WCSession) { sendCancelsAgain() }
+
+    func sessionCompanionAppInstalledDidChange(_ session: WCSession) { sendCancelsAgain() }
+
+    func session(_ session: WCSession, didFinish transfer: WCSessionUserInfoTransfer, error: Error?) {
+        if error == nil, case .cancel(let id) = BackupMessage(payload: transfer.userInfo) { confirm(id) }
     }
 
     /// Saved breaks and nap advice from the iPhone.
