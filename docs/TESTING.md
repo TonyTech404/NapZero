@@ -1,0 +1,87 @@
+# NapZero testing
+
+## Experiments that need a real Apple Watch
+
+The simulator has no real motion data, haptics or sleep. Run these in order. **E1 and E2 decide whether and how we continue.**
+
+| | Question | How | Pass |
+|---|---|---|---|
+| **E1** | Is recorded motion there when the session starts, even if you fell asleep? | 10 real naps. Count samples received against 50 per second | At least 95% of expected samples in 9 of 10 naps, ignoring the newest 3 minutes |
+| **E2** | Does the watch alarm always fire? | 20 scheduled alarms: screen off, app closed, silent mode, each Focus, Low Power Mode, theater mode | 20 of 20 |
+| **E3** | How close is the sleep estimate? | 20 naps compared with the tap check (if E4 works) or your own notes, plus 10 rests where you stay awake | Within 5 minutes in 80% of naps; no more than 3 of 10 rests called sleep |
+| **E4** | Can the watch play a faint tap in the background? | Try during a smart alarm session with the screen off | You feel it, and no alarm screen appears |
+| **E5** | Does the iPhone backup work? | Ring and cancel with the phone locked, app closed, on silent, and out of range | Rings every time it should. Cancels whenever the phone is in range |
+| **E6** | How much battery does a nap use? | 5 naps on one watch, from a noted starting level | 3% or less per nap |
+
+The pass marks are starting targets, not published standards. They can change after the first week of data.
+
+**How long this takes:** at one or two naps a day, E1 and E3 take roughly two to three weeks. E1 alone takes one to two weeks, and the same naps can count towards E3.
+
+### E1 in detail
+
+This matters most, because one developer reported missing samples during sleep. For every nap, log:
+
+- the session's planned and actual start time
+- samples received for each minute since Start
+- the same query repeated every minute, to see whether late data arrives
+- whether the watch had marked you as asleep
+- watch model and watchOS version
+
+**Do the first naps with a normal alarm set as well.**
+
+## What the simulator has shown
+
+Tested 1 January 2027 on paired Apple Watch SE 3 and iPhone 17 simulators, version 26.5. This proves the logic, not the experience: a simulator has no vibration, no motion recorder and no wrist.
+
+| Checked | Result |
+|---|---|
+| Pretend nap: sleep at minute 6, 20-minute goal | Rang exactly 20 minutes after sleep began |
+| Session that starts later, app in the background (the main design) | Started 0.3 seconds from plan, rang on the second |
+| Same, with the app fully closed first | watchOS reopened it by itself. Started 1.2 seconds from plan, rang on the second |
+| Alarm with the app in the background | watchOS showed its alarm screen. Its Stop button ended the nap and saved the log |
+| Setting and cancelling the iPhone alarm with the iPhone app closed | Both worked |
+| iPhone alarm on a locked iPhone | Rang full screen |
+| Main alarm crashes (a real bug, now fixed) | Watch backup at exactly 1 minute, iPhone at 2 minutes |
+| App closes while ringing, then reopens | Rings again by itself. Backups stay on |
+| Ending a nap early during the session | No system warning |
+| New screens (1 January): pretend nap, ending early, both questions, warnings, iPhone alarm on a locked iPhone | All worked. The alarm also rang while a watchOS permission question was still open |
+| Sending logs to the iPhone | **Not testable.** The watch simulator says "sent" but nothing arrives ([reports](https://developer.apple.com/forums/thread/713512)) |
+
+### Found along the way
+
+- **Installing a new version during a nap stops the main alarm** and brings up the watchOS warning below. Seen when a test build was installed mid-nap. Whether the App Store can update an app during a nap is unknown, so this needs an answer before release.
+- **A session that ends without a vibration triggers a watchOS warning** that offers to switch off the app's background sessions. Accepting would disable the main alarm. So ending a nap early plays one short vibration.
+- **The iPhone link can take several seconds after launch.** The watch keeps trying for about 35 seconds, and shows "off" until the iPhone confirms.
+- **watchOS accepts notifications it will never show.** The app checks permission before it says "Watch backup on".
+- **watchOS hides an app's notifications while it is open**, so the backup asks to be shown anyway. In that case the banner took up to 15 seconds to appear.
+
+## Automated tests
+
+Run with `swift test --package-path Packages/NapCore` (33 tests, a few seconds). They cover NapCore only. The list below is the full target: time zone changes, real recorded naps and the session cases are not automated yet.
+
+These run on the Mac and need no watch.
+
+**Alarm rules**
+- Alarm is the earliest of nap end, deadline and session limit
+- Deadline shorter than the nap
+- Sleep detected late, never, or before the session started
+- Time zone or clock change during a nap
+
+**Detection**
+- Recorded naps replayed from files, including rests with no sleep
+- Gaps, no data at all, and data arriving late
+- Watch taken off mid-nap (perfectly still, no breathing motion)
+- Waking briefly and falling asleep again
+
+**Session**
+- Every path ends in an alarm or a cancel by the user
+- App relaunched by the system mid-nap
+- Session ended early by the system
+- Motion permission denied
+- Starting a second nap while one is running
+
+## Before release
+
+- 100 naps across at least 10 people and 3 watch models
+- No missed alarms. Any miss stops the release until it is explained
+- Results published, including the failures

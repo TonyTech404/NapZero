@@ -1,0 +1,51 @@
+# NapZero roadmap
+
+Each phase ends with a decision. The next one doesn't start until it is made.
+
+## Phase 0: Research and plan (done)
+
+Platform limits, sleep research and the design to test. See [RESEARCH.md](RESEARCH.md).
+
+## Phase 1: Prove it on a watch (now)
+
+One test app. Steps 1 to 5 are built; the experiments in steps 4 to 6 need real naps. See [trying it on real devices](FIRST-NAP.md).
+
+1. NapCore: alarm rules and first detection version, with tests
+2. Watch app: start a nap, record motion, run the scheduled session, fire the alarm
+3. Logging and export, so each nap can be replayed on the Mac
+4. Tap check trial (E4)
+5. iPhone backup alarm trial (E5)
+6. Real naps: E1, E2, E3 and E6
+
+**Decision:**
+
+| Result | Next step |
+|---|---|
+| E1 and E2 pass | Build Phase 2 as designed |
+| E1 fails, E2 passes | Use the part-way window. Shorten the default nap if needed |
+| E2 fails | Stop. An alarm app that can miss an alarm should not ship |
+| E3 misses badly | Keep the Back by alarm and describe sleep time as a rough guide, or stop |
+
+## Phase 2: Version 1.0
+
+1. Nap setup screen with Sleep and Back by (in the test app)
+2. All three alarm layers (in the test app)
+3. After-nap result and rating (in the test app)
+4. Start from the watch face, Siri and the Action button
+5. iPhone app: backup alarm, last 7 naps, setup check
+6. TestFlight with 20 to 30 people
+7. Privacy policy, App Store page, published test results
+
+**Decision:** release only if there were no missed alarms in 100 test naps.
+
+## Phase 3: Only what users ask for
+
+Candidates, in order of preference:
+
+1. Detection tuned to you, and your best nap length
+2. Saving confirmed naps to Apple Health
+3. Heart rate as extra evidence
+4. Suggested naps at your usual break time
+5. Wear OS
+
+Not planned: AI features, calendar integration, soundscapes, sleep stages.
