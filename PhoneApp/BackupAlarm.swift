@@ -19,10 +19,11 @@ enum BackupAlarm {
     private struct Metadata: AlarmMetadata {}
     private static let cancelledKey = "cancelledAlarms"
 
-    static var isAllowed: Bool { AlarmManager.shared.authorizationState == .authorized }
+    static var permission: AlarmManager.AuthorizationState { AlarmManager.shared.authorizationState }
+    static var isAllowed: Bool { permission == .authorized }
 
-    static func requestPermission() async -> Bool {
-        (try? await AlarmManager.shared.requestAuthorization()) == .authorized
+    static func requestPermission() async -> AlarmManager.AuthorizationState {
+        (try? await AlarmManager.shared.requestAuthorization()) ?? permission
     }
 
     static func set(id: UUID, at date: Date) async throws {

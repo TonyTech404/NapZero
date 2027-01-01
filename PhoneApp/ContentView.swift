@@ -17,11 +17,13 @@ final class PhoneModel {
         var id: URL { url }
     }
 
-    private(set) var alarmsAllowed = BackupAlarm.isAllowed
+    private(set) var alarmPermission = BackupAlarm.permission
     private(set) var watchAppInstalled = false
     private(set) var entries: [Entry] = []
     private(set) var scheduled: [Date] = []
     private(set) var testMessage: String?
+
+    var alarmsAllowed: Bool { alarmPermission == .authorized }
 
     /// Real naps, newest first. Files that can't be read count too.
     var naps: [Entry] { entries.filter { $0.log == nil || $0.log?.kind == .nap } }
@@ -29,7 +31,7 @@ final class PhoneModel {
     var logs: [NapLog] { entries.compactMap(\.log) }
 
     func refresh() async {
-        alarmsAllowed = BackupAlarm.isAllowed
+        alarmPermission = BackupAlarm.permission
         scheduled = BackupAlarm.scheduled
         watchAppInstalled = WCSession.default.activationState == .activated && WCSession.default.isWatchAppInstalled
         let known = Dictionary(uniqueKeysWithValues: entries.map { ($0.url, $0) })
@@ -48,7 +50,7 @@ final class PhoneModel {
         #endif
     }
 
-    func allowAlarms() async { alarmsAllowed = await BackupAlarm.requestPermission() }
+    func allowAlarms() async { alarmPermission = await BackupAlarm.requestPermission() }
 
     /// Alarms are set and cancelled by the watch, so this follows changes while the app is open.
     func followAlarms() async {
@@ -230,6 +232,7 @@ extension ContentView {
 }
 
 private struct AlarmSection: View {
+    @Environment(\.openURL) private var openURL
     let model: PhoneModel
 
     var body: some View {
@@ -242,6 +245,13 @@ private struct AlarmSection: View {
                 Button("Try the iPhone alarm") { Task { await model.tryAlarm() } }
                     .buttonStyle(SoftButton())
                     .listRowSeparator(.hidden, edges: .top)
+            } else if model.alarmPermission == .denied {
+                // iOS asks only once. After a no, only Settings can turn alarms on.
+                Button("Allow alarms in Settings") {
+                    if let settings = URL(string: UIApplication.openSettingsURLString) { openURL(settings) }
+                }
+                .buttonStyle(SoftButton())
+                .listRowSeparator(.hidden, edges: .top)
             } else {
                 Button("Allow alarms") { Task { await model.allowAlarms() } }
                     .buttonStyle(SoftButton())
