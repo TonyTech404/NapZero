@@ -22,6 +22,9 @@ final class NapSetup {
     /// Breaks the user saved on their iPhone.
     private(set) var breaks: [SavedBreak]
 
+    /// What the iPhone suggests after a short sleep. Never saved here, and it never changes the nap by itself.
+    private var received: NapAdvice?
+
     private init() {
         let defaults = UserDefaults.standard
         sleepMinutes = defaults.object(forKey: Self.sleepKey) as? Int ?? 20
@@ -44,6 +47,15 @@ final class NapSetup {
     func use(_ saved: SavedBreak) {
         sleepMinutes = saved.sleepMinutes
         savedBackBy = saved.backBy(from: .now)
+    }
+
+    func advice(at now: Date) -> NapAdvice? { received.flatMap { now < $0.expires ? $0 : nil } }
+
+    func use(_ advice: NapAdvice) { sleepMinutes = advice.napMinutes }
+
+    /// Nil when there is nothing to suggest.
+    func receive(advice data: Data?) {
+        received = data.flatMap { try? JSONDecoder().decode(NapAdvice.self, from: $0) }
     }
 
     func receive(breaks data: Data) {

@@ -30,6 +30,10 @@ struct HomeView: View {
                 )
                 // Tighter on small watches. Large text drops the bar, then scrolls.
                 ViewThatFits(in: .vertical) {
+                    if let advice = setup.advice(at: context.date) {
+                        content(plan, spacing: 5, bar: 14, advice: advice)
+                        content(plan, spacing: 2, bar: 10, advice: advice)
+                    }
                     content(plan, spacing: 5, bar: 14)
                     content(plan, spacing: 2, bar: 10)
                     content(plan, spacing: 2, bar: nil)
@@ -61,7 +65,7 @@ struct HomeView: View {
         #endif
     }
 
-    private func content(_ plan: AlarmPlan?, spacing: CGFloat, bar: CGFloat?) -> some View {
+    private func content(_ plan: AlarmPlan?, spacing: CGFloat, bar: CGFloat?, advice: NapAdvice? = nil) -> some View {
         VStack(alignment: .leading, spacing: spacing) {
             fields
             VStack(alignment: .leading, spacing: spacing) {
@@ -74,6 +78,10 @@ struct HomeView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 } else if let plan, let bar {
                     BreakBar(timeline: BreakTimeline(plan: plan), height: bar)
+                    if let advice {
+                        Text("Slept about \(NapAdvice.hours(advice.sleptMinutes)), try \(advice.napMinutes) min")
+                            .font(.footnote).foregroundStyle(Color.label).lineLimit(1).minimumScaleFactor(0.8)
+                    }
                 }
             }
             .padding(.horizontal, 4)
@@ -251,6 +259,16 @@ struct MoreView: View {
     var body: some View {
         NavigationStack {
             List {
+                if let advice = setup.advice(at: .now) {
+                    Button {
+                        setup.use(advice)
+                        dismiss()
+                    } label: {
+                        InfoRow(
+                            icon: "bed.double.fill", title: "Try \(advice.napMinutes) min",
+                            detail: "You slept about \(NapAdvice.hours(advice.sleptMinutes))")
+                    }
+                }
                 if !setup.breaks.isEmpty {
                     Section("My breaks") {
                         ForEach(setup.breaks) { saved in

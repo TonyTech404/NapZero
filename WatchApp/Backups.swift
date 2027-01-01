@@ -102,12 +102,16 @@ final class PhoneLink: NSObject, WCSessionDelegate, @unchecked Sendable {
         receive(session.receivedApplicationContext)
     }
 
-    /// Saved breaks from the iPhone.
+    /// Saved breaks and nap advice from the iPhone.
     func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) { receive(context) }
 
     private func receive(_ context: [String: Any]) {
-        guard let breaks = context["breaks"] as? Data else { return }
-        Task { @MainActor in NapSetup.shared.receive(breaks: breaks) }
+        let breaks = context["breaks"] as? Data
+        let advice = context["advice"] as? Data
+        Task { @MainActor in
+            if let breaks { NapSetup.shared.receive(breaks: breaks) }
+            NapSetup.shared.receive(advice: advice)
+        }
     }
 
     func session(_ session: WCSession, didFinish transfer: WCSessionFileTransfer, error: Error?) {
