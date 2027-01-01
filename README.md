@@ -1,12 +1,12 @@
-<img src="docs/icon.svg" width="96" alt="NapZero app icon: a zero with a sleeping eye">
+<img src="docs/icon.svg" width="96" alt="Siesta app icon: a zero with a sleeping eye">
 
-# NapZero
+# Siesta
 
-[![CI](https://github.com/TonyTech404/NapZero/actions/workflows/ci.yml/badge.svg)](https://github.com/TonyTech404/NapZero/actions/workflows/ci.yml)
+[![CI](https://github.com/TonyTech404/Siesta/actions/workflows/ci.yml/badge.svg)](https://github.com/TonyTech404/Siesta/actions/workflows/ci.yml)
 
 An Apple Watch nap alarm for people on a break. Your minutes count from when you fall asleep, and there is always a latest wake time that the alarm is not allowed to pass.
 
-![Six NapZero screens: setting a nap, resting, the alarm and the result on Apple Watch, then the welcome and history screens on iPhone](docs/design/screens.png)
+![Six Siesta screens: setting a nap, resting, the alarm and the result on Apple Watch, then the welcome and history screens on iPhone](docs/design/screens.png)
 
 > **Status: working prototype.** It runs on a real Apple Watch and iPhone, and both alarms rang in a first short test. On recordings from a sleep lab, its alarm was typically 2.5 minutes off at bedtime. No real nap has been tested yet, so sleep detection is unproven. [What is left to test](docs/TESTING.md)
 
@@ -18,7 +18,7 @@ A 20-minute timer measures time lying down, not time asleep. Healthy adults take
 
 Apple gives a smart alarm app [30 minutes of background time](https://developer.apple.com/documentation/watchkit/using-extended-runtime-sessions) at most. Watching from the moment you lie down leaves about 10 minutes to fall asleep before a 20-minute nap no longer fits.
 
-NapZero starts watching **later** instead. The watch records motion by itself from the start, and the 30 minutes begin just before the alarm could first be due. The app then reads the recording and works out when you fell asleep.
+Siesta starts watching **later** instead. The watch records motion by itself from the start, and the 30 minutes begin just before the alarm could first be due. The app then reads the recording and works out when you fell asleep.
 
 | 20-minute nap | Watch from the start | Start watching later |
 |---|---|---|
@@ -65,10 +65,10 @@ You need a Mac with Xcode 26 or later (Xcode 27 for a watch on watchOS 27) and [
 ```bash
 brew install xcodegen
 xcodegen
-open NapZero.xcodeproj
+open Siesta.xcodeproj
 ```
 
-Choose the **NapZero** scheme and an iPhone simulator paired with an Apple Watch. To use your own devices, follow [trying it on real devices](docs/FIRST-NAP.md).
+Choose the **Siesta** scheme and an iPhone simulator paired with an Apple Watch. To use your own devices, follow [trying it on real devices](docs/FIRST-NAP.md).
 
 Run the tests:
 
@@ -96,6 +96,6 @@ xcrun swift-format lint --strict --recursive PhoneApp WatchApp WatchShared Watch
 
 ## Good to know
 
-NapZero estimates sleep from wrist movement. It is not a medical device, and lying still while awake can look like sleep.
+Siesta estimates sleep from wrist movement. It is not a medical device, and lying still while awake can look like sleep.
 
 © 2027 Mark Anthony Hernandez. All rights reserved. You are welcome to read the code, but it has no open-source license.

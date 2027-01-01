@@ -1,4 +1,4 @@
-# NapZero research
+# Siesta research
 
 Checked on 1 January 2027.
 
@@ -43,7 +43,7 @@ Checked on 1 January 2027.
 
 ### Testing our detection on sleep lab data
 
-On 1 January 2027 we ran NapZero's detection on [31 people who wore an Apple Watch in a sleep lab][lab]. Each time someone lay awake and then fell asleep became a pretend 20-minute nap, and our alarm was compared with the lab's.
+On 1 January 2027 we ran Siesta's detection on [31 people who wore an Apple Watch in a sleep lab][lab]. Each time someone lay awake and then fell asleep became a pretend 20-minute nap, and our alarm was compared with the lab's.
 
 **At bedtime, the closest match to a nap** (31 people, asleep after 10.5 minutes, median):
 

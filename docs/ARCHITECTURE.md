@@ -1,4 +1,4 @@
-# NapZero architecture
+# Siesta architecture
 
 Status: built as a test app. It works in the simulator, but the main design still depends on experiment E1 in [TESTING.md](TESTING.md).
 
@@ -18,7 +18,7 @@ So the watch records motion by itself from the start, and our 30 minutes begin j
 |---|---|
 | 12:30 | You tap Start. Motion recording begins. All alarms are set. The app goes to sleep |
 | 12:42 | You fall asleep. Nothing needs to notice yet |
-| 12:48 | The session starts. NapZero reads the recorded motion, then watches live |
+| 12:48 | The session starts. Siesta reads the recorded motion, then watches live |
 | About 12:50 | It has enough evidence to place sleep onset near 12:42 |
 | 1:02 | The alarm fires, 20 minutes after onset |
 | 1:17 | If no sleep was found, the latest possible alarm fires here |
@@ -93,7 +93,7 @@ This way a detection bug can't block an alarm, and any real nap can be replayed 
 ## Code layout
 
 ```
-NapZero/
+Siesta/
   Packages/NapCore/     Detection, alarm rules, nap model. No UI, no sensors.
   WatchApp/             Screens, motion, smart alarm, watch notification
   WatchWidgets/         Watch face button and Control Center button
@@ -101,7 +101,7 @@ NapZero/
   PhoneApp/             Backup alarm, nap history, Pro
   Shared/               Colors and the break bar
   StoreTests/           Purchase tests, run on the Mac
-  project.yml           Generates NapZero.xcodeproj
+  project.yml           Generates Siesta.xcodeproj
   docs/
 ```
 

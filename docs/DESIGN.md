@@ -1,4 +1,4 @@
-# NapZero design
+# Siesta design
 
 **Status:** approved 1 January 2027. The watch and iPhone screens are in the test app. The Apple features marked version 1.0 are built and tested in the simulator only.
 
@@ -13,7 +13,7 @@ One bar shows the whole break, left to right:
 
 The same bar appears before, during and after a nap, on the watch face and in the history. When the alarm rings, the block fills the screen.
 
-Sleep apps often use a night sky, a moon or purple. NapZero is for daytime breaks, so it uses the pink you see when you close your eyes in daylight.
+Sleep apps often use a night sky, a moon or purple. Siesta is for daytime breaks, so it uses the pink you see when you close your eyes in daylight.
 
 ## Colors
 
@@ -49,14 +49,14 @@ Five ideas are drawn side by side in [logo-ideas.png](design/logo-ideas.png). Th
 | Feature | Plan | Limit |
 |---|---|---|
 | Watch face button | Version 1.0. Shows "Alarm by" during a nap | Tapping opens the app. It doesn't start a nap, because faces get tapped by accident |
-| Siri | Version 1.0. "Start a nap with Nap Time" uses the times on the first screen and says when the alarm is | Must open the app to start a nap |
+| Siri | Version 1.0. "Start a nap with Siesta" uses the times on the first screen and says when the alarm is | Must open the app to start a nap |
 | Control Center and Action button | Version 1.0, one control for both | Must open the app. The Action button is on Ultra models only |
 | Double tap on Start nap | In the test app, needs a real watch to check. Never on Stop, so it can't be stopped by accident | Series 9, Ultra 2, SE 3 and later |
 | Smart Stack | After version 1.0, near your usual break | watchOS decides when to show it |
 | iPhone Lock Screen countdown | Test first | AlarmKit needs a widget extension for countdowns. Without one, alarms may fail |
 | Apple Health | Ask first | Health data may sync through the user's iCloud |
 
-**Why everything opens the app:** an alarm session can only be scheduled while the app is active ([Apple](https://developer.apple.com/documentation/watchkit/using-extended-runtime-sessions)). A button that seems to start a nap without opening NapZero would leave the user with no main alarm.
+**Why everything opens the app:** an alarm session can only be scheduled while the app is active ([Apple](https://developer.apple.com/documentation/watchkit/using-extended-runtime-sessions)). A button that seems to start a nap without opening Siesta would leave the user with no main alarm.
 
 **Why the watch face matters:** the app usually stays on screen for about two minutes after the wrist drops, then the watch face returns ([Apple](https://developer.apple.com/documentation/watchos-apps/designing-your-app-for-the-always-on-state)).
 
@@ -70,7 +70,7 @@ Five ideas are drawn side by side in [logo-ideas.png](design/logo-ideas.png). Th
 
 ## What we can't design
 
-If NapZero isn't open when the alarm fires, watchOS shows its own alarm screen with Open and Stop. Our pink screen appears only when the app is open.
+If Siesta isn't open when the alarm fires, watchOS shows its own alarm screen with Open and Stop. Our pink screen appears only when the app is open.
 
 ## Checked
 

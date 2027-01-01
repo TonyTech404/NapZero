@@ -8,10 +8,10 @@ You need an iPhone on iOS 26 or later, an Apple Watch on watchOS 26 or later, an
 
 1. Copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and put in your own Apple team ID.
 2. In `project.yml`, change `com.napzero.prototype` to an ID of your own. It appears three times.
-3. Run `xcodegen`, then open `NapZero.xcodeproj`.
+3. Run `xcodegen`, then open `Siesta.xcodeproj`.
 4. Connect the iPhone with a cable. Unlock it and the watch.
-5. Choose **NapZero** and your iPhone, then press Run.
-6. Choose **NapZeroWatch** and your Apple Watch, then press Run. The first time can take several minutes.
+5. Choose **Siesta** and your iPhone, then press Run.
+6. Choose **SiestaWatch** and your Apple Watch, then press Run. The first time can take several minutes.
 7. Press **Stop** in Xcode, then open the app again by hand on each device. While Xcode is attached, the watch never puts the app to sleep, so a test wouldn't count.
 
 **With a free Apple developer account, the app stops opening after 7 days.** Run it from Xcode again to renew it.
@@ -47,14 +47,14 @@ Don't nap with it until all three work.
 
 Don't install a new version during a nap. That stops the main alarm, and only the backups would ring.
 
-If you wake up early, tap **I'm awake**. That turns off every NapZero alarm.
+If you wake up early, tap **I'm awake**. That turns off every Siesta alarm.
 
 If the watch ever asks to **disable the app's ability to run background tasks**, tap **Cancel**. It means the main alarm broke, and disabling would stop it working next time.
 
 ## 4. Look at the result
 
-1. Wait at least 10 minutes, then open NapZero on the watch once. It checks the motion recording again.
-2. Open NapZero on the iPhone and share the newest log to your Mac.
+1. Wait at least 10 minutes, then open Siesta on the watch once. It checks the motion recording again.
+2. Open Siesta on the iPhone and share the newest log to your Mac.
 3. Replay it:
 
 ```bash

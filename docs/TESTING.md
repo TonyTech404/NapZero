@@ -1,4 +1,4 @@
-# NapZero testing
+# Siesta testing
 
 ## Experiments that need a real Apple Watch
 
@@ -69,11 +69,11 @@ Tested 1 January 2027 on paired Apple Watch SE 3 and iPhone 17 simulators, versi
 
 ### Found along the way
 
-- **Siri doesn't understand "NapZero" well.** On a real watch it heard "Napsira", "Nazira" and "Napaster", even after the app gave it other spellings and how they sound. "Nap Time" seems to work. "Siesta" is on the watch to try next.
+- **Siri couldn't understand the app's first name, NapZero.** On a real watch it heard "Napsira", "Nazira" and "Napaster", even after the app gave it other spellings and how they sound. So the app became Siesta, which Siri understood on the same watch. "Nap Time" works as a spare name.
 - **Installing a new version during a nap stops the main alarm** and brings up the watchOS warning below. Seen when a test build was installed mid-nap. Whether the App Store can update an app during a nap is unknown, so this needs an answer before release.
 - **A session that ends without a vibration triggers a watchOS warning** that offers to switch off the app's background sessions. Accepting would disable the main alarm. So ending a nap early plays one short vibration.
 - **The iPhone link can take several seconds after launch.** The watch keeps trying for about 35 seconds, and shows "off" until the iPhone confirms.
-- **The watch face list can be out of date after an install.** NapZero appeared in it only after the simulated watch restarted.
+- **The watch face list can be out of date after an install.** Siesta appeared in it only after the simulated watch restarted.
 - **watchOS accepts notifications it will never show.** The app checks permission before it says "Watch backup on".
 - **watchOS hides an app's notifications while it is open**, so the backup asks to be shown anyway. In that case the banner took up to 15 seconds to appear.
 
@@ -100,7 +100,7 @@ These run on the Mac and need no watch.
 Six tests cover finding the product, buying, reopening the app, refunds, a parent approving later and a failed purchase. They use Apple's local test store and a made-up price, so nothing is charged. They run on the Mac:
 
 ```bash
-xcodebuild test -project NapZero.xcodeproj -scheme StoreTests -destination "platform=macOS" \
+xcodebuild test -project Siesta.xcodeproj -scheme StoreTests -destination "platform=macOS" \
   CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
 ```
 

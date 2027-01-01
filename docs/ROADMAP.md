@@ -1,4 +1,4 @@
-# NapZero roadmap
+# Siesta roadmap
 
 Each phase ends with a decision. The next one doesn't start until it is made.
 
@@ -33,7 +33,7 @@ One test app. Steps 1 to 5 are built; the experiments in steps 4 to 6 need real 
 3. After-nap result and rating (in the test app)
 4. Start from Siri, Control Center and the Action button, and a watch face button that opens the app (built)
 5. iPhone app: backup alarm, last 7 naps, setup check (built)
-6. NapZero Pro, a one-time purchase: every nap, trends, best nap length, saved breaks and export (built, not on sale)
+6. Siesta Pro, a one-time purchase: every nap, trends, best nap length, saved breaks and export (built, not on sale)
 7. TestFlight with 20 to 30 people
 8. Privacy policy, App Store page, published test results
 
@@ -41,8 +41,9 @@ Before the App Store build:
 
 - Remove the `TEST_VERSION` setting from `project.yml`. It lets testers try Pro without buying it
 - Create the Pro purchase in App Store Connect and test it on a real iPhone
-- Change the app name from "NapZero Test"
-- Decide the final name. Siri often mishears "NapZero", "Siesta" is the favorite, and any spare name for Siri must fit [Apple's rules](https://developer.apple.com/documentation/sirikit/specifying-synonyms-for-your-app-name)
+- Check that nobody has a trademark on Siesta for something similar
+- Choose the final app ID. The test version still uses `com.napzero.prototype`, from its first name, so updates keep their settings and nap logs
+- Check that the spare Siri name "Nap Time" fits [Apple's rules](https://developer.apple.com/documentation/sirikit/specifying-synonyms-for-your-app-name)
 
 **Decision:** release only if there were no missed alarms in 100 test naps.
 
