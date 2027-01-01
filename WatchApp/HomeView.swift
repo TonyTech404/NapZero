@@ -9,7 +9,6 @@ struct HomeView: View {
 
     let controller: NapController
     @State private var setup = NapSetup.shared
-    @AppStorage("hasSeenSetup") private var hasSeenSetup = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var sheet: Sheet?
     @State private var crown = 0.0
@@ -56,9 +55,6 @@ struct HomeView: View {
                 }
             }
             .screenCheck()
-        }
-        .sheet(isPresented: Binding(get: { !hasSeenSetup }, set: { if !$0 { hasSeenSetup = true } })) {
-            WelcomeView { hasSeenSetup = true }
         }
         #if DEBUG
             .task { await controller.startFromLaunchArgument() }

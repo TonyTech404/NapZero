@@ -3,9 +3,13 @@ import SwiftUI
 
 struct RootView: View {
     let controller: NapController
+    @AppStorage("hasSeenSetup") private var hasSeenSetup = false
 
     var body: some View {
         switch controller.phase {
+        // Not a sheet over the first screen: opening one while that screen takes the Digital Crown
+        // crashed the app on watchOS 27.3.
+        case .ready where !hasSeenSetup: WelcomeView { hasSeenSetup = true }
         case .ready: HomeView(controller: controller)
         case .waiting, .watching: RestingView(controller: controller)
         case .ringing: RingingView(controller: controller)
