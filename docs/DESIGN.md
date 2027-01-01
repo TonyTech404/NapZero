@@ -30,9 +30,13 @@ Meaning never depends on color alone: the bar also changes thickness, and warnin
 
 ## App icon
 
-Five ideas are drawn side by side in [logo-ideas.png](design/logo-ideas.png). The app uses A for now: a zero, shaped like a watch, with a sleeping eye inside. The source is [icon.svg](icon.svg).
+A pink sun with its eyes closed: a nap in the daytime. The source is [icon.svg](icon.svg).
 
-**Still to decide:** which one to keep.
+- The watch cuts the icon into a circle, so the sun's rays stay well inside it.
+- The eyes are dark and thick enough to see at 29 pixels, the smallest size checked.
+- Two closed eyes, because one curve on a sun looks like a smile.
+
+It was picked from [three ideas](design/siesta-logo-ideas.png) when the app became Siesta. The first icon was a zero with a sleeping eye, from [five earlier ideas](design/logo-ideas.png).
 
 ## Rules
 
