@@ -70,10 +70,10 @@ A plain function: motion in, estimate out.
 1. Split motion into 30-second blocks.
 2. Score each block on movement, change of wrist position and steady breathing-like motion.
 3. Find the first long run of sleep-like blocks, starting with 5 minutes and allowing one brief movement.
-4. Onset is the **start** of that run, so those minutes count towards the nap.
+4. Onset is **5 minutes after** that run began, because people lie still for a while before they fall asleep.
 5. Return the onset, a confidence level and the evidence.
 
-- **Waiting costs nothing.** Onset is backdated, so we can ask for longer stillness without lengthening the nap.
+- **The 5 minutes come from a sleep lab.** Counting from the first still moment made half the alarms more than 5 minutes early. See [the lab test](RESEARCH.md#testing-our-detection-on-sleep-lab-data).
 - **No gyroscope.** The recorder only stores accelerometer data, and Apple's algorithm doesn't need more.
 - **No heart rate in version 1.** That also removes the Health permission prompt from first launch.
 - **Missing data is an answer.** With too little data, the result is "unknown" and the latest wake time applies.

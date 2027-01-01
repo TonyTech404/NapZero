@@ -28,6 +28,7 @@ import Testing
         }
         let result = try #require(woken)
         #expect(result.reason == .sleepGoalReached)
-        #expect(abs(result.time - 32 * 60) <= 60)
+        // Still at 12 minutes, 5 to settle, then 20 asleep.
+        #expect(abs(result.time - 37 * 60) <= 60)
     }
 }

@@ -9,14 +9,15 @@ private func estimate(_ nap: SimulatedNap, minutes: Double) -> SleepEstimate {
     return SleepEstimator().estimate(timeline.blocks(until: minutes * 60))
 }
 
-private func isClose(_ estimate: SleepEstimate, to onset: TimeInterval, within seconds: TimeInterval = 60) -> Bool {
-    estimate.onset.map { abs($0 - onset) <= seconds } ?? false
+/// True when sleep was placed one settling time after the person went still.
+private func isClose(_ estimate: SleepEstimate, toStillAt still: TimeInterval) -> Bool {
+    estimate.onset.map { abs($0 - still - SleepEstimator.Settings().settleTime) <= 60 } ?? false
 }
 
 @Suite struct SleepEstimatorTests {
     @Test func findsOnset() {
         let result = estimate(SimulatedNap(onset: 12 * 60), minutes: 20)
-        #expect(isClose(result, to: 12 * 60))
+        #expect(isClose(result, toStillAt: 12 * 60))
         guard case .asleep(_, .medium) = result else {
             Issue.record("expected steady breathing, got \(result)")
             return
@@ -24,7 +25,15 @@ private func isClose(_ estimate: SleepEstimate, to onset: TimeInterval, within s
     }
 
     @Test func asleepAlmostAtOnce() {
-        #expect(isClose(estimate(SimulatedNap(onset: 20), minutes: 10), to: 20))
+        #expect(isClose(estimate(SimulatedNap(onset: 20), minutes: 10), toStillAt: 20))
+    }
+
+    /// An onset in the future would promise sleep that hasn't happened.
+    @Test func onsetIsNeverInTheFuture() {
+        for minutes in stride(from: 1.0, through: 20, by: 0.5) {
+            let onset = estimate(SimulatedNap(onset: 180), minutes: minutes).onset
+            #expect(onset == nil || onset! <= minutes * 60)
+        }
     }
 
     @Test func fidgetingIsAwake() {
@@ -36,12 +45,12 @@ private func isClose(_ estimate: SleepEstimate, to onset: TimeInterval, within s
     }
 
     @Test func oneTwitchDoesNotResetTheClock() {
-        #expect(isClose(estimate(SimulatedNap(onset: 600, twitches: [720]), minutes: 20), to: 600))
+        #expect(isClose(estimate(SimulatedNap(onset: 600, twitches: [720]), minutes: 20), toStillAt: 600))
     }
 
     @Test func wakingEarlyOnMovesOnsetLater() {
         let nap = SimulatedNap(onset: 300, twitches: [390, 420, 450, 480, 510])
-        #expect(isClose(estimate(nap, minutes: 20), to: 510))
+        #expect(isClose(estimate(nap, minutes: 20), toStillAt: 510))
     }
 
     @Test func quickTurnCountsAsMovement() {
@@ -54,7 +63,7 @@ private func isClose(_ estimate: SleepEstimate, to onset: TimeInterval, within s
         }
         let turning = (0..<12).map { $0.isMultiple(of: 2) ? block($0, 0, -1) : block($0, 1, 0) }
         #expect(SleepEstimator().estimate(turning) == .awake)
-        #expect(SleepEstimator().estimate((0..<12).map { block($0, 0, -1) }).onset == 0)
+        #expect(SleepEstimator().estimate((0..<12).map { block($0, 0, -1) }).onset == 300)
     }
 
     @Test func noDataIsUnknown() {

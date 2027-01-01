@@ -2,7 +2,7 @@ import Foundation
 
 /// Made-up motion for tests and demos. It is a stand-in for a real wrist, not a model of one.
 public struct SimulatedNap: Sendable {
-    /// Seconds after the start when the person falls asleep. Nil means they never do.
+    /// Seconds after the start when the person goes still. Nil means they never do.
     public var onset: TimeInterval?
     /// Times of a single brief movement during sleep.
     public var twitches: [TimeInterval]

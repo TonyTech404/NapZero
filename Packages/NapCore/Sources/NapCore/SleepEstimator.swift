@@ -19,8 +19,11 @@ public enum SleepEstimate: Codable, Sendable, Equatable {
 /// Experimental. Lying still while awake looks much like sleep, so this can place sleep too early.
 public struct SleepEstimator: Sendable {
     public struct Settings: Codable, Sendable, Equatable {
-        /// How long the wrist has to stay still. Onset is backdated to the start of this.
+        /// How long the wrist has to stay still.
         public var stillTime: TimeInterval = 5 * 60
+        /// How long people lie still before they are really asleep. Without this, the alarm came over
+        /// 5 minutes early for half the people in a sleep lab. Results are in docs/RESEARCH.md.
+        public var settleTime: TimeInterval = 5 * 60
         /// Restless blocks allowed inside that time.
         public var allowedMoves = 1
         /// Seconds of movement a block can have and still count as still.
@@ -48,7 +51,8 @@ public struct SleepEstimator: Sendable {
                 stretch.count(where: { $0 == .moving }) <= settings.allowedMoves
             else { continue }
             let breathing = blocks[start..<(start + needed)].reduce(Float(0)) { $0 + $1.breathing } / Float(needed)
-            return .asleep(since: blocks[start].start, confidence: breathing >= 0.3 ? .medium : .low)
+            return .asleep(
+                since: blocks[start].start + settings.settleTime, confidence: breathing >= 0.3 ? .medium : .low)
         }
 
         let known = kinds.count { $0 != .missing }
