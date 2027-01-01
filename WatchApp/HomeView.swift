@@ -172,6 +172,20 @@ private struct SleepPicker: View {
     @Binding var minutes: Int
     @Environment(\.dismiss) private var dismiss
 
+    /// A rough guide from small lab studies. Sources are in docs/RESEARCH.md.
+    private var hint: String {
+        switch minutes {
+        case ...10: "Back to work fast"
+        case ...15: "Less groggy after"
+        case ...20: "Good for most breaks"
+        case ...25: "A little more rest"
+        case ...30: "May feel groggy first"
+        case ...45: "Likely groggy at first"
+        case ...60: "Often the groggiest"
+        default: "To catch up on sleep"
+        }
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 8) {
@@ -180,6 +194,14 @@ private struct SleepPicker: View {
                 }
                 .pickerStyle(.wheel)
                 .labelsHidden()
+                .accessibilityHint(hint)
+                Text(hint)
+                    .font(.footnote)
+                    .foregroundStyle(Color.label)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .accessibilityHidden(true)
                 Button("Done") { dismiss() }.buttonStyle(.main)
             }
             .padding(.horizontal, 8)
