@@ -18,6 +18,10 @@ settings:
     GENERATE_INFOPLIST_FILE: "NO"
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     ENABLE_USER_SCRIPT_SANDBOXING: "YES"
+  # TEST_VERSION opens Pro without buying it. Remove it for the App Store.
+  configs:
+    Debug: { SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG TEST_VERSION }
+    Release: { SWIFT_ACTIVE_COMPILATION_CONDITIONS: TEST_VERSION }
 targets:
   NapZero:
     type: application
@@ -95,10 +99,27 @@ targets:
     entitlements:
       path: WatchWidgets/NapZeroWatchWidgets.entitlements
       properties: *group
+  # Tests the purchase code on the Mac. Neither target is part of the apps.
+  StoreTestHost:
+    type: application
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources: [StoreTests/StoreTestHost.swift, PhoneApp/ProStore.swift]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.napzero.storetesthost, GENERATE_INFOPLIST_FILE: "YES" } }
+  StoreTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources: [StoreTests/ProStoreTests.swift, { path: StoreTests/NapZero.storekit, buildPhase: resources }]
+    dependencies: [{ target: StoreTestHost }]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.napzero.storetests, GENERATE_INFOPLIST_FILE: "YES" } }
 schemes:
   NapZero:
     build: { targets: { NapZero: all, NapZeroWatch: all } }
-    run: { config: Debug }
+    run: { config: Debug, storeKitConfiguration: StoreTests/NapZero.storekit }
   NapZeroWatch:
     build: { targets: { NapZeroWatch: all } }
     run: { config: Debug }
+  StoreTests:
+    build: { targets: { StoreTestHost: all, StoreTests: [test] } }
+    test: { config: Debug, targets: [StoreTests] }
