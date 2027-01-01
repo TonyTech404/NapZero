@@ -1,4 +1,4 @@
-<img src="docs/icon.svg" width="96" alt="Siesta app icon: a zero with a sleeping eye">
+<img src="docs/icon.svg" width="96" alt="Siesta app icon: a pink sun with its eyes closed">
 
 # Siesta
 
