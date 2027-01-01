@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# Xcode and Swift
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+.build/
+.swiftpm/
+
+# Made from project.yml by XcodeGen
+*.xcodeproj/
+PhoneApp/Info.plist
+WatchApp/Info.plist
+
+# Your own Apple team ID
+Config/Local.xcconfig
+
+# Recorded naps hold personal motion data
+*_nap_*.json
+*_alarmTest_*.json
+*_demo_*.json
+naps/
+
+# Notes that stay on this Mac
+private/
+CLAUDE.md
