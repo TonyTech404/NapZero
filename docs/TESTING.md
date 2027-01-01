@@ -69,7 +69,7 @@ Tested 1 January 2027 on paired Apple Watch SE 3 and iPhone 17 simulators, versi
 
 ### Found along the way
 
-- **Siri doesn't understand "NapZero" well.** On a real watch it heard "Napsira", "Nazira" and "Napaster", even after the app gave it other spellings and how they sound. Testers can now say "Nap Time" instead, which is not confirmed yet.
+- **Siri doesn't understand "NapZero" well.** On a real watch it heard "Napsira", "Nazira" and "Napaster", even after the app gave it other spellings and how they sound. "Nap Time" seems to work. "Siesta" is on the watch to try next.
 - **Installing a new version during a nap stops the main alarm** and brings up the watchOS warning below. Seen when a test build was installed mid-nap. Whether the App Store can update an app during a nap is unknown, so this needs an answer before release.
 - **A session that ends without a vibration triggers a watchOS warning** that offers to switch off the app's background sessions. Accepting would disable the main alarm. So ending a nap early plays one short vibration.
 - **The iPhone link can take several seconds after launch.** The watch keeps trying for about 35 seconds, and shows "off" until the iPhone confirms.
