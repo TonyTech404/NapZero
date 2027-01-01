@@ -7,10 +7,12 @@ let package = Package(
     products: [
         .library(name: "NapCore", targets: ["NapCore"]),
         .executable(name: "napreplay", targets: ["napreplay"]),
+        .executable(name: "napbench", targets: ["napbench"]),
     ],
     targets: [
         .target(name: "NapCore"),
         .executableTarget(name: "napreplay", dependencies: ["NapCore"]),
+        .executableTarget(name: "napbench", dependencies: ["NapCore"]),
         .testTarget(name: "NapCoreTests", dependencies: ["NapCore"]),
     ]
 )
