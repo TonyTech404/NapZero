@@ -13,6 +13,7 @@ struct LogStore {
 
     func saveActive(_ log: NapLog) {
         try? log.encoded().write(to: activeFile, options: .atomic)
+        activeFile.leaveOutOfBackups()
     }
 
     func loadActive() -> NapLog? {
@@ -31,8 +32,15 @@ struct LogStore {
             ))
         let file = folder.appending(path: "\(stamp)_\(log.kind.rawValue)_\(log.id.uuidString.prefix(4)).json")
         try log.encoded().write(to: file, options: .atomic)
+        folder.leaveOutOfBackups()
         UserDefaults.standard.set(sent.filter { $0 != file.lastPathComponent }, forKey: Self.sentKey)
         return file
+    }
+
+    /// For logs saved by older versions.
+    func leaveOutOfBackups() {
+        folder.leaveOutOfBackups()
+        PrivateFiles.leaveMessagesOutOfBackups()
     }
 
     func all() -> [URL] {

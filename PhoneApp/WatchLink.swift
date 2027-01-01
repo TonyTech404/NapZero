@@ -59,6 +59,7 @@ final class WatchLink: NSObject, WCSessionDelegate, @unchecked Sendable {
         var context = WCSession.default.applicationContext
         context[key.rawValue] = data
         try? WCSession.default.updateApplicationContext(context)
+        PrivateFiles.leaveMessagesOutOfBackups()
     }
 
     private func shareAll() {
@@ -85,6 +86,13 @@ enum PhoneLogs {
         let target = URL.documentsDirectory.appending(path: file.lastPathComponent)
         try? FileManager.default.removeItem(at: target)
         try? FileManager.default.copyItem(at: file, to: target)
+        target.leaveOutOfBackups()
+    }
+
+    /// For logs saved by older versions.
+    static func leaveOutOfBackups() {
+        for log in all() { log.leaveOutOfBackups() }
+        PrivateFiles.leaveMessagesOutOfBackups()
     }
 
     static func all() -> [URL] {

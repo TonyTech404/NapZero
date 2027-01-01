@@ -50,6 +50,7 @@ final class AppDelegate: NSObject, WKApplicationDelegate {
         WatchNotifications.showWhileAppIsOpen()
         NapController.shared.restore()
         StartNapIntent.start = QuickStart.run
+        Task.detached(priority: .utility) { LogStore.shared.leaveOutOfBackups() }
     }
 
     /// watchOS calls this when it relaunches the app for a scheduled alarm session.

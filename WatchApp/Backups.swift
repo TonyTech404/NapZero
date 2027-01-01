@@ -112,6 +112,7 @@ final class PhoneLink: NSObject, WCSessionDelegate, @unchecked Sendable {
             if let breaks { NapSetup.shared.receive(breaks: breaks) }
             NapSetup.shared.receive(advice: advice)
         }
+        PrivateFiles.leaveMessagesOutOfBackups()
     }
 
     func session(_ session: WCSession, didFinish transfer: WCSessionFileTransfer, error: Error?) {

@@ -10,6 +10,7 @@ struct SiestaApp: App {
             Task { await AdviceStore.shared.refresh() }
         }
         Task { await ProStore.shared.follow() }
+        Task.detached(priority: .utility) { PhoneLogs.leaveOutOfBackups() }
         // Also at launch: iOS can start this app in the background when there is new sleep.
         Task { await AdviceStore.shared.start() }
     }
