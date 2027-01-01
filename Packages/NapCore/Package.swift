@@ -6,9 +6,11 @@ let package = Package(
     platforms: [.iOS(.v26), .watchOS(.v26), .macOS(.v26)],
     products: [
         .library(name: "NapCore", targets: ["NapCore"]),
+        .executable(name: "napreplay", targets: ["napreplay"]),
     ],
     targets: [
         .target(name: "NapCore"),
+        .executableTarget(name: "napreplay", dependencies: ["NapCore"]),
         .testTarget(name: "NapCoreTests", dependencies: ["NapCore"]),
     ]
 )
