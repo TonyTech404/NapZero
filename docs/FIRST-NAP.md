@@ -20,12 +20,12 @@ You need an iPhone on iOS 26 or later, an Apple Watch on watchOS 26 or later, an
 
 ### Known problem: watchOS 27 with Xcode 26
 
-Installing on an Apple Watch SE 3 with watchOS 27 has not worked yet from a Mac with macOS 26.4 and Xcode 26.6 (1 January 2027):
+Installing on an Apple Watch SE 3 with watchOS 27.2 has not worked yet (1 January 2027):
 
-- The Mac finds the watch through the iPhone but doesn't pair with it. Its log says the user has to start the pairing.
-- Installing from the iPhone's Watch app ends in "Unable to install", with no reason given.
+- **macOS 26.4, Xcode 26.6:** the Mac found the watch through the iPhone but didn't connect to it. Installing from the iPhone's Watch app ended in "Unable to install".
+- **macOS 26.7.5, Xcode 26.6:** the Mac connects to the watch, but the watch refuses Xcode's developer files: "The developer disk image could not be mounted on this device" (error 12040). `xcodebuild -runFirstLaunch -checkForNewerComponents` found nothing newer.
 
-Next to try is Xcode 27, whose Device Hub can pair watches. It needs macOS 26.6 or later ([Apple](https://developer.apple.com/xcode/system-requirements/)). Installing on an iPhone with iOS 27.2.1 works from the same Mac.
+Next to try is Xcode 27, which needs macOS 26.6 or later ([Apple](https://developer.apple.com/xcode/system-requirements/)). Installing on an iPhone with iOS 27.2.1 works with Xcode 26.6.
 
 ## 2. Check the alarms (5 minutes)
 
