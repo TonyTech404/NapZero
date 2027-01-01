@@ -45,11 +45,14 @@ struct HomeView: View {
             }
         }
         .sheet(item: $sheet) { sheet in
-            switch sheet {
-            case .sleep: SleepPicker(minutes: $sleepMinutes)
-            case .backBy: BackByPicker(backBy: $backBy)
-            case .more: MoreView(controller: controller)
+            Group {
+                switch sheet {
+                case .sleep: SleepPicker(minutes: $sleepMinutes)
+                case .backBy: BackByPicker(backBy: $backBy)
+                case .more: MoreView(controller: controller)
+                }
             }
+            .screenCheck()
         }
         .sheet(isPresented: Binding(get: { !hasSeenSetup }, set: { if !$0 { hasSeenSetup = true } })) {
             WelcomeView { hasSeenSetup = true }

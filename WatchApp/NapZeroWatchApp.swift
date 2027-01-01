@@ -9,9 +9,7 @@ struct NapZeroWatchApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(controller: .shared)
-                #if DEBUG
-                    .modifier(ScreenCheck())
-                #endif
+                .screenCheck()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { NapController.shared.appBecameActive() }
@@ -34,6 +32,17 @@ struct NapZeroWatchApp: App {
         }
     }
 #endif
+
+extension View {
+    /// Debug builds only. Sheets need it too, because they don't inherit these settings.
+    func screenCheck() -> some View {
+        #if DEBUG
+            modifier(ScreenCheck())
+        #else
+            self
+        #endif
+    }
+}
 
 final class AppDelegate: NSObject, WKApplicationDelegate {
     func applicationDidFinishLaunching() {
