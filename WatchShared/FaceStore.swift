@@ -16,4 +16,10 @@ enum FaceStore {
         defaults?.set(try? JSONEncoder().encode(glance), forKey: key)
         WidgetCenter.shared.reloadAllTimelines()
     }
+
+    /// The last time Siri or a button asked for a nap, and what it was told. It stays on the watch, for testing.
+    static func noteQuickStart(_ answer: String) {
+        let process = Bundle.main.bundleIdentifier ?? "unknown"
+        defaults?.set("\(Date.now.ISO8601Format()) \(process): \(answer)", forKey: "lastQuickStart")
+    }
 }

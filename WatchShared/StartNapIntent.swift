@@ -14,6 +14,7 @@ struct StartNapIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let answer = await Self.start?() ?? "Open Siesta to start your nap."
+        FaceStore.noteQuickStart(answer)
         return .result(dialog: "\(answer)")
     }
 }
