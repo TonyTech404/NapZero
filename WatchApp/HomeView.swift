@@ -337,7 +337,7 @@ private struct LastNapsView: View {
         .task {
             // Logs hold all the motion data, so only a few are read, away from the screen's thread.
             naps = await Task.detached {
-                LogStore.all().lazy.filter { !$0.lastPathComponent.contains("_alarmTest_") }.prefix(5)
+                LogStore.shared.all().lazy.filter { !$0.lastPathComponent.contains("_alarmTest_") }.prefix(5)
                     .compactMap { (try? Data(contentsOf: $0)).flatMap { try? NapLog.decoded(from: $0) } }
             }.value
         }

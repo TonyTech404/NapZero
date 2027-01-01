@@ -115,6 +115,6 @@ final class PhoneLink: NSObject, WCSessionDelegate, @unchecked Sendable {
     }
 
     func session(_ session: WCSession, didFinish transfer: WCSessionFileTransfer, error: Error?) {
-        if error == nil { LogStore.markSent(transfer.file.fileURL) }
+        if error == nil { LogStore.shared.markSent(transfer.file.fileURL) }
     }
 }

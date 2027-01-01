@@ -111,6 +111,13 @@ targets:
     entitlements:
       path: WatchWidgets/SiestaWatchWidgets.entitlements
       properties: *group
+  # Tests the real nap code in a watch simulator, with stand-in alarms. Not part of the apps.
+  WatchTests:
+    type: bundle.unit-test
+    platform: watchOS
+    sources: [WatchTests]
+    dependencies: [{ target: SiestaWatch }]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.napzero.watchtests, GENERATE_INFOPLIST_FILE: "YES" } }
   # Tests the purchase code on the Mac. Neither target is part of the apps.
   StoreTestHost:
     type: application
@@ -130,8 +137,9 @@ schemes:
     build: { targets: { Siesta: all, SiestaWatch: all } }
     run: { config: Debug, storeKitConfiguration: StoreTests/Siesta.storekit }
   SiestaWatch:
-    build: { targets: { SiestaWatch: all } }
+    build: { targets: { SiestaWatch: all, WatchTests: [test] } }
     run: { config: Debug }
+    test: { config: Debug, targets: [WatchTests] }
   StoreTests:
     build: { targets: { StoreTestHost: all, StoreTests: [test] } }
     test: { config: Debug, targets: [StoreTests] }

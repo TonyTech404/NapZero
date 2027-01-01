@@ -43,7 +43,10 @@ final class NapController: NSObject {
     @ObservationIgnored private var motionTask: Task<Void, Never>?
     @ObservationIgnored private var tapTask: Task<Void, Never>?
     @ObservationIgnored private var isRechecking = false
+    private let system: NapSystem
     private let logger = Logger(subsystem: "com.napzero.prototype", category: "nap")
+
+    init(system: NapSystem = NapSystem()) { self.system = system }
 
     // MARK: Starting
 
@@ -92,7 +95,7 @@ final class NapController: NSObject {
         }
     #endif
 
-    private func begin(_ request: NapRequest, kind: NapLog.Kind) {
+    func begin(_ request: NapRequest, kind: NapLog.Kind) {
         guard phase == .ready, session == nil else { return }
         let plan: AlarmPlan
         do {
@@ -115,7 +118,7 @@ final class NapController: NSObject {
         pipeline = MotionPipeline(napStart: request.start, history: history)
 
         // The session can only be scheduled while the app is on screen, so it goes first.
-        let session = WKExtendedRuntimeSession()
+        let session = system.newSession()
         session.delegate = self
         self.session = session
         session.start(at: max(plan.sessionStart, .now + 1))
@@ -123,12 +126,11 @@ final class NapController: NSObject {
         let id = log.id
         Task {
             await history.startRecording(for: plan.phoneBackup.timeIntervalSinceNow + 300)
-            let failure = await WatchNotifications.schedule(
-                id: id, at: plan.watchBackup, title: "Time to get up", body: "This is Siesta's backup alarm."
-            )
+            let failure = await system.notify(
+                id, plan.watchBackup, "Time to get up", "This is Siesta's backup alarm.")
             guard self.log?.id == id, phase != .finished else {
                 // The nap ended while watchOS was still answering.
-                WatchNotifications.cancel(id: id)
+                system.cancelWatchBackup(id)
                 return
             }
             watchBackup = failure == nil ? .on : .off
@@ -142,10 +144,10 @@ final class NapController: NSObject {
     private func setPhoneBackup(id: UUID, at date: Date) {
         Task {
             for tries in [3, 10] {
-                let failure = await PhoneLink.shared.setBackup(id: id, at: date, tries: tries)
+                let failure = await system.setPhoneBackup(id, date, tries)
                 guard log?.id == id, phase != .finished else {
                     // The nap ended while the iPhone was still answering.
-                    PhoneLink.shared.cancelBackup(id: id)
+                    system.cancelPhoneBackup(id)
                     return
                 }
                 phoneBackup = failure == nil ? .on : .off
@@ -161,7 +163,7 @@ final class NapController: NSObject {
     /// Called at launch. Picks up a nap that was running when the app was closed.
     func restore() {
         guard log == nil else { return }
-        guard let saved = LogStore.loadActive() else {
+        guard let saved = system.logs.loadActive() else {
             updateFace()
             return
         }
@@ -171,20 +173,19 @@ final class NapController: NSObject {
         pipeline = MotionPipeline(
             napStart: saved.start, history: saved.kind == .demo ? DemoMotionHistory() : WatchMotionHistory()
         )
-        if saved.isEnded {
-            // The user was awake, but the app was closed before it could save the result.
+        switch saved.resume(at: .now) {
+        case .saveResult:
             Task { await finish() }
-        } else if Date.now > saved.plan.phoneBackup {
-            record("app relaunched", "every alarm had passed")
-            Task { await finish() }
-        } else if saved.wokenAt != nil {
-            // It rang, but nobody stopped it. They may still be asleep.
+        case .closeQuietly:
+            record("app relaunched", "every alarm was long gone")
+            Task { await finish(byUser: false) }
+        case .askIfAwake:
             record("app relaunched", "alarm was not stopped")
             phase = .problem(.notStopped)
-        } else if saved.mainAlarmFailed {
+        case .mainAlarmFailed:
             record("app relaunched", "main alarm had failed")
             phase = .problem(.mainAlarmFailed)
-        } else {
+        case .waitForSession:
             phase = .waiting
             record("app relaunched")
             if !saved.phoneBackupSet { setPhoneBackup(id: saved.id, at: saved.plan.phoneBackup) }
@@ -318,24 +319,27 @@ final class NapController: NSObject {
     /// The user stopped the alarm, or woke up before it.
     func stop() {
         record(phase == .ringing ? "alarm stopped" : "ended early by user")
+        // First, so the session's last callback can't be mistaken for a broken alarm.
+        log?.isEnded = true
         if let session { end(session) }
         Task { await finish() }
     }
 
-    private func finish() async {
+    /// Backups are only cancelled when the user ended the nap.
+    private func finish(byUser: Bool = true) async {
         guard var log, phase != .finished else { return }
         log.isEnded = true
         self.log = log
-        LogStore.saveActive(log)
+        system.logs.saveActive(log)
         updateFace()
         isSaving = true
         phase = .finished
         for task in [alarmTask, motionTask, tapTask] { task?.cancel() }
         session = nil
-        WatchNotifications.cancel(id: log.id)
-        PhoneLink.shared.cancelBackup(id: log.id)
+        if byUser { system.cancelBackups(log.id) }
 
-        let end = log.wokenAt ?? .now
+        // The app may only be opened hours later. The nap was over by the last alarm.
+        let end = log.wokenAt ?? min(.now, log.plan.phoneBackup)
         if let pipeline {
             await pipeline.stopLive()
             let check = await pipeline.readRecording(now: end)
@@ -350,7 +354,7 @@ final class NapController: NSObject {
         self.log = log
         pipeline = nil
         save()
-        LogStore.clearActive()
+        system.logs.clearActive()
         isSaving = false
     }
 
@@ -373,27 +377,26 @@ final class NapController: NSObject {
     }
 
     func dismissProblem() {
-        guard let log else {
+        guard log != nil else {
             phase = .ready
             return
         }
         record("user confirmed awake")
-        WatchNotifications.cancel(id: log.id)
         Task { await finish() }
     }
 
     private func save() {
         guard let log else { return }
-        do { try LogStore.save(log) } catch { logger.error("Could not save log: \(error)") }
+        do { try system.logs.save(log) } catch { logger.error("Could not save log: \(error)") }
     }
 
     /// For when the iPhone app was deleted, or a log went missing on the way.
     func sendAllLogsAgain() {
-        LogStore.forgetSent()
+        system.logs.forgetSent()
         sendLogs()
     }
 
-    private func sendLogs() { LogStore.unsent().forEach(PhoneLink.shared.send) }
+    private func sendLogs() { system.logs.unsent().forEach(system.send) }
 
     // MARK: Checking the recording again later
 
@@ -410,7 +413,7 @@ final class NapController: NSObject {
 
     /// Tells data that arrives late from data that never arrives. Part of experiment E1.
     private func recheckRecordings() async {
-        for file in LogStore.all().prefix(5) {
+        for file in system.logs.all().prefix(5) {
             guard let data = try? Data(contentsOf: file), var log = try? NapLog.decoded(from: data),
                 log.kind == .nap, let end = log.wokenAt, !log.checks.contains(where: \.isLate),
                 (600...(2 * 86_400)).contains(Date.now.timeIntervalSince(end))
@@ -421,7 +424,7 @@ final class NapController: NSObject {
             timeline.setRecorded(samples, from: 0, to: length)
             log.checks.append(
                 .init(time: length, samplesPerMinute: timeline.recordedPerMinute(until: length), isLate: true))
-            if let saved = try? LogStore.save(log) { PhoneLink.shared.send(saved) }
+            if let saved = try? system.logs.save(log) { system.send(saved) }
         }
     }
 
@@ -430,13 +433,13 @@ final class NapController: NSObject {
     private func record(_ name: String, _ detail: String? = nil) {
         logger.log("\(name, privacy: .public) \(detail ?? "", privacy: .public)")
         log?.events.append(.init(time: .now, name: name, detail: detail))
-        if let log, phase != .finished { LogStore.saveActive(log) }
+        if let log, phase != .finished { system.logs.saveActive(log) }
         updateFace()
     }
 
     /// Runs after the current step, so drawing the watch face never holds up an alarm.
     private func updateFace() {
-        Task { FaceStore.show(NapGlance(log: log, now: .now)) }
+        Task { system.showOnFace(NapGlance(log: log, now: .now)) }
     }
 
     private var appState: String {
@@ -485,6 +488,7 @@ extension NapController: WKExtendedRuntimeSessionDelegate {
 
     private func sessionEnded(_ detail: String, stoppedByUser: Bool) async {
         record("session ended", detail)
+        guard log?.isEnded != true else { return }
         switch phase {
         case .ringing where stoppedByUser:
             await finish()
@@ -497,9 +501,8 @@ extension NapController: WKExtendedRuntimeSessionDelegate {
             for task in [alarmTask, motionTask, tapTask] { task?.cancel() }
             session = nil
             failMainAlarm(detail)
-            _ = await WatchNotifications.schedule(
-                id: UUID(), at: .now, title: "Siesta stopped early", body: "Open Siesta to check your backup alarm."
-            )
+            _ = await system.notify(
+                UUID(), .now, "Siesta stopped early", "Open Siesta to check your backup alarm.")
         default:
             break
         }
