@@ -42,6 +42,7 @@ Before the App Store build:
 - Remove the `TEST_VERSION` setting from `project.yml`. It lets testers try Pro without buying it
 - Create the Pro purchase in App Store Connect and test it on a real iPhone
 - Change the app name from "NapZero Test"
+- Decide the final name. Siri often mishears "NapZero", and the spare name "Nap Time" must fit [Apple's rules](https://developer.apple.com/documentation/sirikit/specifying-synonyms-for-your-app-name)
 
 **Decision:** release only if there were no missed alarms in 100 test naps.
 

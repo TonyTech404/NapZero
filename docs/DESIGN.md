@@ -49,7 +49,7 @@ Five ideas are drawn side by side in [logo-ideas.png](design/logo-ideas.png). Th
 | Feature | Plan | Limit |
 |---|---|---|
 | Watch face button | Version 1.0. Shows "Alarm by" during a nap | Tapping opens the app. It doesn't start a nap, because faces get tapped by accident |
-| Siri | Version 1.0. "Start a nap with NapZero" uses the times on the first screen and says when the alarm is | Must open the app to start a nap |
+| Siri | Version 1.0. "Start a nap with Nap Time" uses the times on the first screen and says when the alarm is | Must open the app to start a nap |
 | Control Center and Action button | Version 1.0, one control for both | Must open the app. The Action button is on Ultra models only |
 | Double tap on Start nap | In the test app, needs a real watch to check. Never on Stop, so it can't be stopped by accident | Series 9, Ultra 2, SE 3 and later |
 | Smart Stack | After version 1.0, near your usual break | watchOS decides when to show it |
