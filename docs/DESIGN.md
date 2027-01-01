@@ -58,7 +58,7 @@ It was picked from [three ideas](design/siesta-logo-ideas.png) when the app beca
 | Double tap on Start nap | In the test app, needs a real watch to check. Never on Stop, so it can't be stopped by accident | Series 9, Ultra 2, SE 3 and later |
 | Smart Stack | After version 1.0, near your usual break | watchOS decides when to show it |
 | iPhone Lock Screen countdown | Test first | AlarmKit needs a widget extension for countdowns. Without one, alarms may fail |
-| Apple Health | Ask first | Health data may sync through the user's iCloud |
+| Apple Health | Reads sleep hours for nap advice, only after the user switches it on. Saving naps to Health: ask users first | The app can't tell if the user refused, so the screen explains where to check |
 
 **Why everything opens the app:** an alarm session can only be scheduled while the app is active ([Apple](https://developer.apple.com/documentation/watchkit/using-extended-runtime-sessions)). A button that seems to start a nap without opening Siesta would leave the user with no main alarm.
 
@@ -67,6 +67,7 @@ It was picked from [three ideas](design/siesta-logo-ideas.png) when the app beca
 ## The iPhone app
 
 - **Naps:** whether the backup alarm works, then the last 7 naps. Everything about waking up is free.
+- **Nap advice (Pro):** one sentence on the first screen after a short sleep, such as "Try a 20 min nap". Its screen shows the hours behind it, the break it has to fit and where the 7 hours come from. On the watch it is one line under the bar, and it makes way when the text is large.
 - **Trends (Pro):** one chart for sleep and one for the time to fall asleep. Holding a bar shows its numbers. Each chart has one color and one scale.
 - **Best nap length (Pro):** compares how you felt after each length, and only after 3 rated naps at two or more lengths. If lengths are close, it names them all.
 - **My breaks (Pro):** saved pairs of break and sleep length. Tapping one on the watch sets both fields, and the user still taps Start.

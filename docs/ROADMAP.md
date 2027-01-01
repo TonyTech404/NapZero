@@ -33,7 +33,7 @@ One test app. Steps 1 to 5 are built; the experiments in steps 4 to 6 need real 
 3. After-nap result and rating (in the test app)
 4. Start from Siri, Control Center and the Action button, and a watch face button that opens the app (built)
 5. iPhone app: backup alarm, last 7 naps, setup check (built)
-6. Siesta Pro, a one-time purchase: every nap, trends, best nap length, saved breaks and export (built, not on sale)
+6. Siesta Pro, a one-time purchase: every nap, trends, best nap length, saved breaks, nap advice after a short sleep and export (built, not on sale)
 7. TestFlight with 20 to 30 people
 8. Privacy policy, App Store page, published test results
 
@@ -41,6 +41,8 @@ Before the App Store build:
 
 - Remove the `TEST_VERSION` setting from `project.yml`. It lets testers try Pro without buying it
 - Create the Pro purchase in App Store Connect and test it on a real iPhone
+- Write the privacy policy before asking testers for Health access. Apple requires one
+- Check if nap logs, and the sleep hours in Apple's own WatchConnectivity files, should be left out of iCloud backups
 - Check that nobody has a trademark on Siesta for something similar
 - Choose the final app ID. The test version still uses `com.napzero.prototype`, from its first name, so updates keep their settings and nap logs
 - Check that the spare Siri name "Nap Time" fits [Apple's rules](https://developer.apple.com/documentation/sirikit/specifying-synonyms-for-your-app-name)
@@ -54,8 +56,7 @@ Candidates, in order of preference:
 1. Detection tuned to you. It changes when the alarm rings, so it needs many real naps first
 2. Saving confirmed naps to Apple Health
 3. Heart rate as extra evidence
-4. Suggested naps at your usual break time
-5. Wear OS
+4. Wear OS
 
 Nothing that affects waking up will ever be part of Pro.
 

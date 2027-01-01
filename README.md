@@ -50,7 +50,7 @@ Packages/NapCore/   Alarm rules, sleep detection and nap logs. No UI, sensors or
 WatchApp/           Watch screens, motion, main alarm and watch backup
 WatchWidgets/       Watch face button and Control Center button
 WatchShared/        Code the watch app and its widgets share
-PhoneApp/           iPhone backup alarm, nap history, trends and saved breaks
+PhoneApp/           iPhone backup alarm, nap history, nap advice, trends and saved breaks
 Shared/             Colors and the break bar, used by both apps
 StoreTests/         Purchase tests that run on the Mac
 project.yml         Generates the Xcode project

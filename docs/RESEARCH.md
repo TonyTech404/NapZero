@@ -95,6 +95,16 @@ The watch shows a short hint for each length. These are the sources behind them.
 - **Less certain:** the hints for 15, 25 and 45 minutes sit between tested lengths, so they are estimates.
 - **Limits:** these are small lab studies, mostly of young adults. Real breaks may differ.
 
+### A nap after a short sleep
+
+Nap advice rests on these:
+
+- **When:** adults are advised to sleep 7 hours or more a day ([CDC][cdc]). Using that as the point to suggest a nap is our choice, not a tested rule.
+- **It helps after a short night.** The people in [Brooks & Lack][brooks] had slept about 5 hours. In [Leong et al.][leong], they usually slept too little.
+- **30 minutes needs time afterwards.** Grogginess cleared within 30 minutes in Leong et al., so the app only suggests 30 when the break leaves room for it. [Mesas et al., 2023][mesas] (abstract, 22 trials of active men) saw the best results more than an hour after waking.
+- **No formula.** I found no study that turns hours slept into exact nap minutes, so the app doesn't pretend to have one.
+- **The hours are estimates.** [One study][watchsleep] of 35 people found Apple Watch's total sleep time close to a sleep lab. [Another][wearables] found most wearables clearly off. So hours are rounded to the half and say "about".
+
 [lab]: https://physionet.org/content/sleep-accel/1.0.0/
 [odc]: https://opendatacommons.org/licenses/by/1-0/
 [walch]: https://doi.org/10.1093/sleep/zsz180
@@ -121,5 +131,9 @@ The watch shows a short hint for each length. These are the sources behind them.
 [hilditch]: https://pubmed.ncbi.nlm.nih.gov/26715234/
 [dutheil]: https://pubmed.ncbi.nlm.nih.gov/34639511/
 [niosh]: https://archive.cdc.gov/www_cdc_gov/niosh/work-hour-training-for-nurses/longhours/mod7/05.html
+[mesas]: https://pubmed.ncbi.nlm.nih.gov/36690376/
+[cdc]: https://www.cdc.gov/sleep/about/index.html
+[watchsleep]: https://pubmed.ncbi.nlm.nih.gov/39460013/
+[wearables]: https://pubmed.ncbi.nlm.nih.gov/40303381/
 [pew]: https://www.pewresearch.org/social-trends/2009/07/29/nap-time/
 [sf]: https://www.sleepfoundation.org/sleep-news/who-is-napping-and-how-long-are-naps

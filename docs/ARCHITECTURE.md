@@ -75,7 +75,7 @@ A plain function: motion in, estimate out.
 
 - **The 5 minutes come from a sleep lab.** Counting from the first still moment made half the alarms more than 5 minutes early. See [the lab test](RESEARCH.md#testing-our-detection-on-sleep-lab-data).
 - **No gyroscope.** The recorder only stores accelerometer data, and Apple's algorithm doesn't need more.
-- **No heart rate in version 1.** That also removes the Health permission prompt from first launch.
+- **No heart rate in version 1.** So first launch has no Health permission prompt. Only nap advice asks for Health, when the user switches it on.
 - **Missing data is an answer.** With too little data, the result is "unknown" and the latest wake time applies.
 - **Replaceable.** A Core ML model could later implement the same function.
 
@@ -98,7 +98,7 @@ Siesta/
   WatchApp/             Screens, motion, smart alarm, watch notification
   WatchWidgets/         Watch face button and Control Center button
   WatchShared/          What the watch app and its widgets both need
-  PhoneApp/             Backup alarm, nap history, Pro
+  PhoneApp/             Backup alarm, nap history, nap advice, Pro
   Shared/               Colors and the break bar
   StoreTests/           Purchase tests, run on the Mac
   project.yml           Generates Siesta.xcodeproj
@@ -119,6 +119,34 @@ Siesta/
 
 The iPhone sends the list with `updateApplicationContext`, which always delivers the latest version. Alarms never travel this way. An empty or missing list changes nothing about a nap.
 
+## Nap advice
+
+Part of Pro. After a short sleep, the iPhone suggests a nap that fits the user's break. It never starts a nap and never changes an alarm.
+
+**The rule:** sleep decides whether to suggest a nap, and the break decides how long. The reasons are in [RESEARCH.md](RESEARCH.md#a-nap-after-a-short-sleep).
+
+| Sleep in the past 24 hours | Break | Suggestion |
+|---|---|---|
+| 7 hours or more | Any | None |
+| Less | 75 min or more | 30 min |
+| Less | 40 to 70 min | 20 min |
+| Less | 20 to 35 min | 10 min |
+| Less | Shorter | None, too short to fall asleep |
+
+- **All sleep counts, not just the night,** so it also works after a night shift. Sleep recorded twice by two apps counts once.
+- **It goes quiet** after a nap, and 17 hours after waking. Later than that, a full night starts to slip out of the 24 hours and would look short.
+- **Health is optional.** The user can type the hours in, and the newest answer wins.
+- **The iPhone does the thinking.** The watch only gets the hours, the nap length and when the advice runs out, with `updateApplicationContext`. It shows one line and one button that fills in the length.
+- **One reminder at most,** 5 minutes before the break. It never shows sleep hours, because others can read a lock screen.
+
+How the app learns about new sleep:
+
+1. Health wakes it, through an observer query with background delivery. Apple doesn't promise how soon.
+2. Health is encrypted while the iPhone is locked, so that first look can fail. The app then asks iOS for another look 30 minutes later, and always for one an hour before the break.
+3. Opening the app always checks.
+
+If the user switches off Background App Refresh, the screen says so. None of this can be tested in the simulator. See [TESTING.md](TESTING.md#nap-advice).
+
 ## Purchases
 
 StoreKit 2 with one non-consumable product and no server. Pro lives only on the iPhone. The watch doesn't know about it, so a purchase problem can't affect an alarm.
@@ -138,5 +166,6 @@ The purchase tests run on the Mac, because the StoreKit test store doesn't work 
 
 - Motion data stays on the watch and is deleted after the nap is scored, except in the test app, which keeps it so naps can be replayed.
 - Only nap summaries are kept.
+- Sleep hours from Health stay in the iPhone's memory and are never written to the app's files. Hours typed in go to the caches folder, which iCloud doesn't back up. The watch gets the rounded hours and doesn't save them, but Apple's own WatchConnectivity keeps its latest message on both devices.
 - No network requests of our own.
 - No iCloud sync, because Apple bans storing personal health information there.

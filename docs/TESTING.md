@@ -68,6 +68,25 @@ Tested 1 January 2027 on paired Apple Watch SE 3 and iPhone 17 simulators, versi
 | Sending logs to the iPhone | **Not testable.** The simulator [doesn't support file transfers](https://developer.apple.com/documentation/watchconnectivity/wcsession/transferfile(_:metadata:)) |
 | Ending a nap while the iPhone is out of reach | **Not testable.** The cancel message waits in a queue that the simulator [doesn't support](https://developer.apple.com/documentation/watchconnectivity/wcsession/transferuserinfo(_:)). Until it arrives, the iPhone keeps its alarm |
 
+### Nap advice
+
+| Checked | Result |
+|---|---|
+| Health permission | Asks to read Sleep only |
+| 5 hours of sleep added in the Health app | "Try a 20 min nap" on the iPhone, and the same on the watch |
+| A second record overlapping the first | Counted once: 6 hours, not 11 |
+| Typing 8 hours over Health's 6 | "No nap needed", and the line on the watch disappeared. Forgetting it brought the advice back |
+| 85-minute break | Changed to 30 minutes on both. One tap on the watch filled it in |
+| Reminder | Came on the minute, without sleep hours |
+| Without Pro | Locked on the iPhone and gone from the watch. Naps and alarms unchanged |
+| Health waking the closed app | **Not testable.** The simulator refuses this for every app |
+| The second look before the break | **Not testable.** The simulator never runs background tasks |
+
+Only a real iPhone and watch can show:
+
+- When last night's sleep reaches the app, and if that is before the break. The app keeps the times of its last 30 looks in the background, without sleep hours.
+- Whether Apple Watch records daytime sleep after a night shift.
+
 ### Found along the way
 
 - **Siri couldn't understand the app's first name, NapZero.** On a real watch it heard "Napsira", "Nazira" and "Napaster", even after the app gave it other spellings and how they sound. So the app became Siesta, which Siri understood on the same watch. "Nap Time" is the spare name.
@@ -81,7 +100,7 @@ Tested 1 January 2027 on paired Apple Watch SE 3 and iPhone 17 simulators, versi
 
 ## Automated tests
 
-Run with `swift test --package-path Packages/NapCore` (50 tests, a few seconds). They cover NapCore only. The list below is the full target: time zone changes, real recorded naps and the session cases are not automated yet.
+Run with `swift test --package-path Packages/NapCore` (68 tests, a few seconds). They cover NapCore only. The list below is the full target: time zone changes, real recorded naps and the session cases are not automated yet.
 
 These run on the Mac and need no watch.
 
