@@ -18,14 +18,17 @@ You need an iPhone on iOS 26 or later, an Apple Watch on watchOS 26 or later, an
 
 **If the iPhone says the developer isn't trusted:** go to Settings > General > VPN & Device Management, tap your Apple account, then **Trust**.
 
-### Known problem: watchOS 27 with Xcode 26
+### watchOS 27 needs Xcode 27
 
-Installing on an Apple Watch SE 3 with watchOS 27.2 has not worked yet (1 January 2027):
+Tested on an Apple Watch SE 3 with watchOS 27.2 (1 January 2027):
 
-- **macOS 26.4, Xcode 26.6:** the Mac found the watch through the iPhone but didn't connect to it. Installing from the iPhone's Watch app ended in "Unable to install".
-- **macOS 26.7.5, Xcode 26.6:** the Mac connects to the watch, but the watch refuses Xcode's developer files: "The developer disk image could not be mounted on this device" (error 12040). `xcodebuild -runFirstLaunch -checkForNewerComponents` found nothing newer.
+| Mac | Result |
+|---|---|
+| macOS 26.4, Xcode 26.6 | The Mac didn't connect to the watch. Installing from the iPhone's Watch app ended in "Unable to install" |
+| macOS 26.7.5, Xcode 26.6 | Connected, but the watch refused Xcode's developer files: "The developer disk image could not be mounted on this device" (error 12040) |
+| macOS 26.7.5, Xcode 27.3 | **Installs and opens** |
 
-Next to try is Xcode 27, which needs macOS 26.6 or later ([Apple](https://developer.apple.com/xcode/system-requirements/)). Installing on an iPhone with iOS 27.2.1 works with Xcode 26.6.
+Xcode 27 needs macOS 26.6 or later ([Apple](https://developer.apple.com/xcode/system-requirements/)). An iPhone with iOS 27.2.1 worked with both versions of Xcode.
 
 ## 2. Check the alarms (5 minutes)
 

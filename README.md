@@ -8,7 +8,7 @@ An Apple Watch nap alarm for people on a break. Your minutes count from when you
 
 ![Six NapZero screens: setting a nap, resting, the alarm and the result on Apple Watch, then the welcome and history screens on iPhone](docs/design/screens.png)
 
-> **Status: working prototype.** It runs on watch and iPhone simulators, and it is installed on a real iPhone. It has not run on a real watch yet, so sleep detection is unproven on real wrists. [What is left to test](docs/TESTING.md)
+> **Status: working prototype.** It runs on simulators, and it is installed on a real Apple Watch and iPhone. The alarms have only been tested in the simulator so far, and sleep detection is unproven on real wrists. [What is left to test](docs/TESTING.md)
 
 ## The problem
 
@@ -57,7 +57,7 @@ Detection is a plain function: motion in, estimate out. Time and data are always
 
 ## Run it
 
-You need a Mac with Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+You need a Mac with Xcode 26 or later (Xcode 27 for a watch on watchOS 27) and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```bash
 brew install xcodegen
