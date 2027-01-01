@@ -29,6 +29,21 @@ This matters most, because one developer reported missing samples during sleep. 
 
 **Do the first naps with a normal alarm set as well.**
 
+## What real devices have shown
+
+First alarm test on 1 January 2027, on an Apple Watch SE 3 (watchOS 27.2) and an iPhone 16 (iOS 27.2.1). One short test with the user awake, so it proves the parts work, not that they always will.
+
+| Checked | Result |
+|---|---|
+| Watch alarm with the wrist down | Rang 0.07 seconds after its planned time, with the app no longer active |
+| iPhone alarm | Rang |
+| Setting both backups at the start | Both confirmed within half a second |
+| Faint taps (E4) | Two played with the app active and one with it inactive. Whether they could be felt is not recorded yet |
+| Recorded motion while awake (E1) | 2,987 of 3,000 samples for the first minute, readable a minute after starting |
+| Sending the log to the iPhone | Arrived. The simulator could not show this |
+
+Still unknown: everything about a real nap, including whether the recording is there after falling asleep.
+
 ## What the simulator has shown
 
 Tested 1 January 2027 on paired Apple Watch SE 3 and iPhone 17 simulators, version 26.5. This proves the logic, not the experience: a simulator has no vibration, no motion recorder and no wrist.
