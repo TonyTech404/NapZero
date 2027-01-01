@@ -38,7 +38,7 @@ First alarm test on 1 January 2027, on an Apple Watch SE 3 (watchOS 27.2) and an
 | Watch alarm with the wrist down | Rang 0.07 seconds after its planned time, with the app no longer active |
 | iPhone alarm | Rang |
 | Setting both backups at the start | Both confirmed within half a second |
-| Faint taps (E4) | Two played with the app active and one with it inactive. Whether they could be felt is not recorded yet |
+| Faint taps (E4) | All three were felt: two with the app active and one with it inactive. Not tried yet with the app fully in the background, or on someone asleep |
 | Recorded motion while awake (E1) | 2,987 of 3,000 samples for the first minute, readable a minute after starting |
 | Sending the log to the iPhone | Arrived. The simulator could not show this |
 
