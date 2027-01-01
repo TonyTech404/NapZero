@@ -41,6 +41,11 @@ targets:
         CFBundleDisplayName: NapZero Test
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # What Siri may hear. Apple allows three, and both apps need the same list.
+        INAlternativeAppNames: &siriNames
+          - { INAlternativeAppName: NapZero, INAlternativeAppNamePronunciationHint: nap zero }
+          - { INAlternativeAppName: Nap Zero, INAlternativeAppNamePronunciationHint: nap zero }
+          - { INAlternativeAppName: Napsira, INAlternativeAppNamePronunciationHint: nap seera }
         NSAlarmKitUsageDescription: NapZero sets a backup alarm on your iPhone in case your watch can't wake you.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
@@ -70,8 +75,7 @@ targets:
         WKRunsIndependentlyOfCompanionApp: true
         WKBackgroundModes: [alarm]
         NSMotionUsageDescription: NapZero uses wrist movement to estimate when you fall asleep.
-        # So Siri also understands the short name.
-        INAlternativeAppNames: [{ INAlternativeAppName: NapZero }]
+        INAlternativeAppNames: *siriNames
     entitlements:
       path: WatchApp/NapZeroWatch.entitlements
       properties: &group
