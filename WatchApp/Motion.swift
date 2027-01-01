@@ -46,7 +46,7 @@ actor WatchMotionHistory: MotionHistory {
 
 /// Made-up motion, so the whole flow can run without falling asleep.
 struct DemoMotionHistory: MotionHistory {
-    static let nap = SimulatedNap(onset: 6 * 60)
+    static let nap = SimulatedNap(onset: 60)
     func startRecording(for duration: TimeInterval) async {}
     func read(from: TimeInterval, to: TimeInterval, napStart: Date) async -> [MotionSample] {
         Self.nap.samples(from: from, to: to)

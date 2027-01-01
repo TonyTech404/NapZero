@@ -57,7 +57,8 @@ final class NapController: NSObject {
         begin(NapRequest(start: now, sleepGoal: 120, backBy: now + 75, getUpTime: 0), kind: .alarmTest)
     }
 
-    /// Pretends the nap began 25 minutes ago with sleep at minute 6, so a 20-minute nap ends in a minute.
+    /// Pretends the nap began 25 minutes ago, still from minute 1 and asleep at minute 6.
+    /// A 20-minute nap then ends in a minute.
     func startDemo() {
         begin(NapRequest(start: .now - 25 * 60, sleepGoal: 20 * 60), kind: .demo)
     }
