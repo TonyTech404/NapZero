@@ -110,7 +110,8 @@ struct AdviceView: View {
     private var reminderNote: String {
         if store.reminds, store.remindersBlocked { return "Notifications are off for Siesta, so it can't remind you." }
         if let date = store.reminder {
-            return "Today's reminder comes at \(date.formatted(date: .omitted, time: .shortened))."
+            let day = Calendar.current.isDateInToday(date) ? "today" : "tomorrow"
+            return "Your reminder comes \(day) at \(date.formatted(date: .omitted, time: .shortened))."
         }
         if store.reminds, store.usesHealth, UIApplication.shared.backgroundRefreshStatus != .available {
             return

@@ -75,8 +75,9 @@ final class PhoneLink: NSObject, WCSessionDelegate, @unchecked Sendable {
         await withCheckedContinuation { continuation in
             session.sendMessage(BackupMessage.set(id: id, at: date).payload) { reply in
                 continuation.resume(returning: reply["error"] as? String)
-            } errorHandler: { error in
-                continuation.resume(returning: error.localizedDescription)
+            } errorHandler: { _ in
+                // Apple's own text here is written for developers.
+                continuation.resume(returning: "Can't reach your iPhone. Keep it close, then check again.")
             }
         }
     }

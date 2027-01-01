@@ -23,6 +23,7 @@ struct WelcomeView: View {
             VStack(alignment: .leading, spacing: 28) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Nap on your break. Never late back.").font(.largeTitle.bold())
+                        .accessibilityAddTraits(.isHeader)
                     Text("The minutes start when you fall asleep. The alarm never goes past your latest time.")
                         .foregroundStyle(.secondary)
                 }

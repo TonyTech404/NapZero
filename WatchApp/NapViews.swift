@@ -42,6 +42,9 @@ struct RestingView: View {
                     .frame(height: screen.safeAreaInsets.top, alignment: .center)
                     .padding(.leading, 14)
                     .offset(y: -screen.safeAreaInsets.top - 4)
+                    // An overlay is read last, but this is the title.
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilitySortPriority(1)
             }
             .ignoresSafeArea(edges: .bottom)
         }
@@ -137,7 +140,7 @@ struct RingingView: View {
 
     private func content(_ now: Date, timeSize: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Time to get up").font(.title3.weight(.semibold))
+            Text("Time to get up").font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
             Text(now.clock)
                 .font(.system(size: timeSize, weight: .bold)).monospacedDigit()
                 .frame(height: timeSize - 2)

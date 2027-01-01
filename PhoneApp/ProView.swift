@@ -12,7 +12,7 @@ struct ProView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Siesta Pro").font(.largeTitle.bold())
+                        Text("Siesta Pro").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                         Text("For people who nap often. Pay once, no subscription.").foregroundStyle(.secondary)
                     }
                     VStack(alignment: .leading, spacing: 18) {
