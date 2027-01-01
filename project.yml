@@ -46,10 +46,19 @@ targets:
           - { INAlternativeAppName: Siesta, INAlternativeAppNamePronunciationHint: see ess tuh }
           - { INAlternativeAppName: Nap Time, INAlternativeAppNamePronunciationHint: nap time }
         NSAlarmKitUsageDescription: Siesta sets a backup alarm on your iPhone in case your watch can't wake you.
+        # For the second look at the sleep hours before a break. Also adds the switch in Settings.
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.napzero.prototype.advice]
+        NSHealthShareUsageDescription: Siesta reads how long you slept, to suggest a nap that fits your break. It stays on your iPhone and watch.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    entitlements:
+      path: PhoneApp/Siesta.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.background-delivery: true
   SiestaWatch:
     type: application
     platform: watchOS

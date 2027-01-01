@@ -45,20 +45,33 @@ final class WatchLink: NSObject, WCSessionDelegate, @unchecked Sendable {
         // The file is deleted when this method returns, so move it now.
         PhoneLogs.add(file.fileURL)
         NotificationCenter.default.post(name: Self.logsChanged, object: nil)
+        // After a nap, today's reminder is no longer needed.
+        Task { await AdviceStore.shared.refresh() }
     }
 
-    /// Only the newest list matters, so each one replaces the last. Alarms never travel this way.
-    func send(breaks: Data) {
+    enum Shared: String { case breaks, advice }
+
+    /// Only the newest version matters, so each one replaces the last. Alarms never travel this way.
+    /// Nil removes it. Everything else already shared stays.
+    @MainActor
+    func share(_ data: Data?, as key: Shared) {
         guard WCSession.default.activationState == .activated, WCSession.default.isWatchAppInstalled else { return }
-        try? WCSession.default.updateApplicationContext(["breaks": breaks])
+        var context = WCSession.default.applicationContext
+        context[key.rawValue] = data
+        try? WCSession.default.updateApplicationContext(context)
     }
 
-    func sessionWatchStateDidChange(_ session: WCSession) {
-        Task { @MainActor in BreakStore.shared.sendToWatch() }
+    private func shareAll() {
+        Task { @MainActor in
+            BreakStore.shared.sendToWatch()
+            await AdviceStore.shared.refresh()
+        }
     }
+
+    func sessionWatchStateDidChange(_ session: WCSession) { shareAll() }
 
     func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
-        Task { @MainActor in BreakStore.shared.sendToWatch() }
+        shareAll()
         NotificationCenter.default.post(name: Self.logsChanged, object: nil)
     }
 
@@ -78,5 +91,11 @@ enum PhoneLogs {
         ((try? FileManager.default.contentsOfDirectory(at: .documentsDirectory, includingPropertiesForKeys: nil)) ?? [])
             .filter { $0.pathExtension == "json" }
             .sorted { $0.lastPathComponent > $1.lastPathComponent }
+    }
+
+    /// Enough to know if the user napped today, without reading every file.
+    static func latestNaps() -> [NapLog] {
+        all().lazy.filter { $0.lastPathComponent.contains("_nap_") }.prefix(3)
+            .compactMap { (try? Data(contentsOf: $0)).flatMap { try? NapLog.decoded(from: $0) } }
     }
 }

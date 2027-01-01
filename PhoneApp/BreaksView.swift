@@ -33,7 +33,7 @@ final class BreakStore {
     /// The watch only needs the list. Without Pro it gets an empty one, and the breaks stay here.
     func sendToWatch() {
         guard let data = SavedBreak.data(from: ProStore.shared.isUnlocked ? breaks : []) else { return }
-        WatchLink.shared.send(breaks: data)
+        WatchLink.shared.share(data, as: .breaks)
     }
 
     private func store() {

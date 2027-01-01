@@ -16,6 +16,7 @@ struct ProView: View {
                         Text("For people who nap often. Pay once, no subscription.").foregroundStyle(.secondary)
                     }
                     VStack(alignment: .leading, spacing: 18) {
+                        feature("bed.double.fill", "Nap advice", "A nap that fits your break after a short sleep")
                         feature("list.bullet", "All your naps", "Free shows the last \(PhoneModel.freeNaps)")
                         feature("chart.bar.fill", "Trends", "How long you sleep and how fast you fall asleep")
                         feature("face.smiling", "Best nap length", "The length you feel best after, from your answers")

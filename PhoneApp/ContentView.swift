@@ -82,6 +82,15 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             List {
+                if ProStore.shared.isUnlocked, let advice = AdviceStore.shared.advice {
+                    Section("Today") {
+                        NavigationLink {
+                            AdviceView()
+                        } label: {
+                            AdviceRow(advice: advice)
+                        }
+                    }
+                }
                 AlarmSection(model: model)
                 Section("Your naps") {
                     if model.naps.isEmpty {
@@ -95,6 +104,7 @@ struct ContentView: View {
                     }
                 }
                 Section("Siesta Pro") {
+                    ProLink("Nap advice", "bed.double.fill", isOffering: $isOffering) { AdviceView() }
                     ProLink("Trends and best length", "chart.bar.fill", isOffering: $isOffering) {
                         TrendsView(logs: model.logs)
                     }
@@ -212,6 +222,7 @@ extension ContentView {
     fileprivate func refresh() async {
         await model.refresh()
         await ProStore.shared.refresh()
+        await AdviceStore.shared.refresh()
     }
 }
 
