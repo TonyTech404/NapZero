@@ -121,6 +121,9 @@ struct ContentView: View {
                         LockedRow("Export naps", "square.and.arrow.up", isOffering: $isOffering)
                     }
                 }
+                Section {
+                    NavigationLink(destination: PrivacyView.init) { RowLabel("Privacy", "hand.raised.fill") }
+                }
             }
             .navigationTitle("Naps")
             .toolbar {

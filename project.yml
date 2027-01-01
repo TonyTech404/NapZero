@@ -26,7 +26,8 @@ targets:
   Siesta:
     type: application
     platform: iOS
-    sources: [PhoneApp, Shared]
+    # The app shows the same privacy page as the website.
+    sources: [PhoneApp, Shared, { path: docs/PRIVACY.md, buildPhase: resources }]
     dependencies:
       - package: NapCore
         product: NapCore
