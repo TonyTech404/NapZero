@@ -6,8 +6,12 @@ import WatchConnectivity
 /// What the iPhone knows about the alarms and naps. Shared by the screens below.
 @MainActor @Observable
 final class PhoneModel {
-    struct Entry: Identifiable {
+    /// How many naps the free app lists. Older ones are kept, never deleted.
+    static let freeNaps = 7
+
+    struct Entry: Identifiable, Sendable {
         let url: URL
+        let modified: Date?
         /// Missing if the file can't be read. It is still listed, so nothing disappears quietly.
         let log: NapLog?
         var id: URL { url }
@@ -19,15 +23,29 @@ final class PhoneModel {
     private(set) var scheduled: [Date] = []
     private(set) var testMessage: String?
 
+    /// Real naps, newest first. Files that can't be read count too.
+    var naps: [Entry] { entries.filter { $0.log == nil || $0.log?.kind == .nap } }
+    var tests: [Entry] { entries.filter { $0.log.map { $0.kind != .nap } ?? false } }
+    var logs: [NapLog] { entries.compactMap(\.log) }
+
     func refresh() async {
         alarmsAllowed = BackupAlarm.isAllowed
         scheduled = BackupAlarm.scheduled
         watchAppInstalled = WCSession.default.activationState == .activated && WCSession.default.isWatchAppInstalled
+        let known = Dictionary(uniqueKeysWithValues: entries.map { ($0.url, $0) })
         entries = await Task.detached {
             PhoneLogs.all().map { url in
-                Entry(url: url, log: (try? Data(contentsOf: url)).flatMap { try? NapLog.decoded(from: $0) })
+                let modified = try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+                // Logs hold all the motion data, so each is read once and only its summary is kept.
+                if let entry = known[url], entry.modified == modified { return entry }
+                var log = (try? Data(contentsOf: url)).flatMap { try? NapLog.decoded(from: $0) }
+                log?.motion = PackedMotion()
+                return Entry(url: url, modified: modified, log: log)
             }
         }.value
+        #if DEBUG
+            if UserDefaults.standard.bool(forKey: "sampleNaps") { entries = SampleNaps.entries }
+        #endif
     }
 
     func allowAlarms() async { alarmsAllowed = await BackupAlarm.requestPermission() }
@@ -58,28 +76,39 @@ final class PhoneModel {
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
-    @State private var model = PhoneModel()
+    @State fileprivate var model = PhoneModel()
+    @State private var isOffering = false
 
     var body: some View {
         NavigationStack {
             List {
                 AlarmSection(model: model)
                 Section("Your naps") {
-                    if model.entries.isEmpty {
+                    if model.naps.isEmpty {
                         Text("Your naps show here after you finish one on your watch.").foregroundStyle(.secondary)
                     }
-                    ForEach(model.entries) { entry in
-                        if let log = entry.log {
-                            NavigationLink {
-                                NapDetail(log: log, url: entry.url)
-                            } label: {
-                                NapRow(log: log)
-                            }
-                        } else {
-                            ShareLink(item: entry.url) {
-                                LabeledContent("This nap can't be read", value: entry.url.lastPathComponent)
-                            }
+                    ForEach(model.naps.prefix(PhoneModel.freeNaps)) { NapLink(entry: $0) }
+                    if model.naps.count > PhoneModel.freeNaps {
+                        ProLink("All \(model.naps.count) naps", "list.bullet", isOffering: $isOffering) {
+                            AllNapsView(model: model)
                         }
+                    }
+                }
+                Section("NapZero Pro") {
+                    ProLink("Trends and best length", "chart.bar.fill", isOffering: $isOffering) {
+                        TrendsView(logs: model.logs)
+                    }
+                    ProLink("My breaks", "cup.and.saucer.fill", isOffering: $isOffering) { BreaksView() }
+                    if ProStore.shared.isUnlocked {
+                        ShareLink(
+                            item: NapSpreadsheet(logs: model.logs), preview: SharePreview("NapZero naps.csv")
+                        ) {
+                            RowLabel("Export naps", "square.and.arrow.up")
+                        }
+                        .disabled(model.naps.isEmpty)
+                        .opacity(model.naps.isEmpty ? 0.4 : 1)
+                    } else {
+                        LockedRow("Export naps", "square.and.arrow.up", isOffering: $isOffering)
                     }
                 }
             }
@@ -91,7 +120,7 @@ struct ContentView: View {
                     Label("Test tools", systemImage: "slider.horizontal.3")
                 }
             }
-            .refreshable { await model.refresh() }
+            .refreshable { await refresh() }
         }
         .tint(.accent)
         .fullScreenCover(isPresented: Binding(get: { !hasSeenWelcome }, set: { if !$0 { hasSeenWelcome = true } })) {
@@ -100,12 +129,89 @@ struct ContentView: View {
                 hasSeenWelcome = true
             }
         }
+        .sheet(isPresented: $isOffering) { ProView() }
         .task { await model.refresh() }
         .task { await model.followAlarms() }
-        .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await model.refresh() } } }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await refresh() } } }
         .onReceive(NotificationCenter.default.publisher(for: WatchLink.logsChanged).receive(on: RunLoop.main)) { _ in
             Task { await model.refresh() }
         }
+    }
+}
+
+/// Opens a Pro screen, or the offer when it isn't unlocked.
+private struct ProLink<Destination: View>: View {
+    let title: String
+    let icon: String
+    @Binding var isOffering: Bool
+    @ViewBuilder let destination: () -> Destination
+
+    init(
+        _ title: String, _ icon: String, isOffering: Binding<Bool>,
+        @ViewBuilder destination: @escaping () -> Destination
+    ) {
+        self.title = title
+        self.icon = icon
+        _isOffering = isOffering
+        self.destination = destination
+    }
+
+    var body: some View {
+        if ProStore.shared.isUnlocked {
+            NavigationLink(destination: destination) { RowLabel(title, icon) }
+        } else {
+            LockedRow(title, icon, isOffering: $isOffering)
+        }
+    }
+}
+
+private struct LockedRow: View {
+    let title: String
+    let icon: String
+    @Binding var isOffering: Bool
+
+    init(_ title: String, _ icon: String, isOffering: Binding<Bool>) {
+        self.title = title
+        self.icon = icon
+        _isOffering = isOffering
+    }
+
+    var body: some View {
+        Button {
+            isOffering = true
+        } label: {
+            HStack {
+                RowLabel(title, icon)
+                Spacer()
+                Image(systemName: "lock.fill").font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityLabel("\(title), part of NapZero Pro")
+    }
+}
+
+private struct RowLabel: View {
+    let title: String
+    let icon: String
+
+    init(_ title: String, _ icon: String) {
+        self.title = title
+        self.icon = icon
+    }
+
+    var body: some View {
+        Label {
+            Text(title).foregroundStyle(Color.primary)
+        } icon: {
+            Image(systemName: icon).foregroundStyle(Color.accent)
+        }
+    }
+}
+
+extension ContentView {
+    fileprivate func refresh() async {
+        await model.refresh()
+        await ProStore.shared.refresh()
     }
 }
 
@@ -166,77 +272,6 @@ private struct SoftButton: ButtonStyle {
     }
 }
 
-// MARK: - Naps
-
-/// What to say about a finished nap. Never claims more than an estimate.
-private func title(of log: NapLog) -> String {
-    if log.kind == .alarmTest { return "Alarm test" }
-    if let asleep = log.timeAsleep { return "About \(Int((asleep / 60).rounded())) min" }
-    return log.estimate == .unknown ? "Not sure you slept" : "No clear sleep"
-}
-
-private struct NapRow: View {
-    let log: NapLog
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ViewThatFits(in: .horizontal) {
-                HStack { labels }
-                VStack(alignment: .leading) { labels }
-            }
-            if log.kind != .alarmTest { BreakBar(timeline: BreakTimeline(log: log), height: 14) }
-        }
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .combine)
-    }
-
-    @ViewBuilder
-    private var labels: some View {
-        Text(log.start.formatted(.dateTime.day().month(.abbreviated).hour().minute())).lineLimit(1)
-        Spacer(minLength: 8)
-        Text(log.kind == .demo ? "Pretend nap" : title(of: log))
-            .foregroundStyle(.secondary).lineLimit(1)
-    }
-}
-
-private struct NapDetail: View {
-    let log: NapLog
-    let url: URL
-
-    var body: some View {
-        List {
-            if log.kind != .alarmTest {
-                Section {
-                    BreakBar(timeline: BreakTimeline(log: log), height: 36).padding(.vertical, 8)
-                    time("Lay down", log.start)
-                    if let asleep = log.asleepSince, log.timeAsleep != nil { time("Fell asleep, about", asleep) }
-                    if let woken = log.wokenAt { time(log.wakeReason == nil ? "Ended by you" : "Alarm", woken) }
-                    time("Latest alarm", log.plan.latestWake)
-                    if let backBy = log.plan.request.backBy { time("Back by", backBy) }
-                }
-            }
-            Section("For testing") {
-                if let slept = log.answers.slept { LabeledContent("Did you sleep?", value: slept.rawValue.capitalized) }
-                if let feeling = log.answers.feeling {
-                    LabeledContent("How you felt", value: feeling.rawValue.capitalized)
-                }
-                if log.kind == .nap, let share = log.checks.last(where: { !$0.isLate })?.share() {
-                    LabeledContent("Motion recorded", value: "\(Int((share * 100).rounded()))%")
-                }
-                LabeledContent("Watch backup", value: log.watchBackupSet ? "Was on" : "Was off")
-                LabeledContent("iPhone backup", value: log.phoneBackupSet ? "Was on" : "Was off")
-                ShareLink("Share this log", item: url)
-            }
-        }
-        .navigationTitle(title(of: log))
-        .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func time(_ label: String, _ date: Date) -> some View {
-        LabeledContent(label, value: date.formatted(date: .omitted, time: .shortened)).monospacedDigit()
-    }
-}
-
 // MARK: - Test tools
 
 private struct ToolsView: View {
@@ -256,6 +291,16 @@ private struct ToolsView: View {
             } footer: {
                 Text("To test properly, lock your iPhone and switch on silent mode.")
             }
+            if !model.tests.isEmpty { Section("Alarm tests") { ForEach(model.tests) { NapLink(entry: $0) } } }
+            #if TEST_VERSION
+                Section {
+                    Toggle(
+                        "Try Pro",
+                        isOn: Binding(get: { ProStore.shared.isTrying }, set: { ProStore.shared.isTrying = $0 }))
+                } footer: {
+                    Text("Opens the Pro screens before they can be bought.")
+                }
+            #endif
             if !model.entries.isEmpty {
                 Section("Nap logs") { ShareLink("Share all logs", items: model.entries.map(\.url)) }
             }

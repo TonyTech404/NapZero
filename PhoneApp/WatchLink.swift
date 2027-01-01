@@ -47,7 +47,18 @@ final class WatchLink: NSObject, WCSessionDelegate, @unchecked Sendable {
         NotificationCenter.default.post(name: Self.logsChanged, object: nil)
     }
 
+    /// Only the newest list matters, so each one replaces the last. Alarms never travel this way.
+    func send(breaks: Data) {
+        guard WCSession.default.activationState == .activated, WCSession.default.isWatchAppInstalled else { return }
+        try? WCSession.default.updateApplicationContext(["breaks": breaks])
+    }
+
+    func sessionWatchStateDidChange(_ session: WCSession) {
+        Task { @MainActor in BreakStore.shared.sendToWatch() }
+    }
+
     func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
+        Task { @MainActor in BreakStore.shared.sendToWatch() }
         NotificationCenter.default.post(name: Self.logsChanged, object: nil)
     }
 

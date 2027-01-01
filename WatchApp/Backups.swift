@@ -98,7 +98,17 @@ final class PhoneLink: NSObject, WCSessionDelegate, @unchecked Sendable {
         session.transferFile(file, metadata: nil)
     }
 
-    func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {}
+    func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
+        receive(session.receivedApplicationContext)
+    }
+
+    /// Saved breaks from the iPhone.
+    func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) { receive(context) }
+
+    private func receive(_ context: [String: Any]) {
+        guard let breaks = context["breaks"] as? Data else { return }
+        Task { @MainActor in NapSetup.shared.receive(breaks: breaks) }
+    }
 
     func session(_ session: WCSession, didFinish transfer: WCSessionFileTransfer, error: Error?) {
         if error == nil { LogStore.markSent(transfer.file.fileURL) }
