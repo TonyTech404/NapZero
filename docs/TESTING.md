@@ -60,7 +60,8 @@ Tested 1 January 2027 on paired Apple Watch SE 3 and iPhone 17 simulators, versi
 | App closes while ringing, then reopens | Rings again by itself. Backups stay on |
 | Ending a nap early during the session | No system warning |
 | New screens (1 January): pretend nap, ending early, both questions, warnings, iPhone alarm on a locked iPhone | All worked. The alarm also rang while a watchOS permission question was still open |
-| Starting from Siri or the Control Center button (run from a script) | Uses the times on the first screen. Both backups were set. A second start during a nap changed nothing |
+| Control Center button, tapped with the app closed | Opened the app and started a nap with the times on the first screen and both backups. A second tap during the nap changed nothing |
+| Starting by voice with Siri | **Not testable.** Siri doesn't open on the simulated watch. It runs the same code as the Control Center button |
 | Watch restarted in the middle of a nap | The nap, its alarm time and both backups were still there |
 | Watch face button | Shows "Alarm by" during a nap, and "Set up a nap" as soon as it ends |
 | No link to the iPhone | The watch showed "iPhone backup is off". The main alarm and the watch backup still rang |
@@ -69,7 +70,8 @@ Tested 1 January 2027 on paired Apple Watch SE 3 and iPhone 17 simulators, versi
 
 ### Found along the way
 
-- **Siri couldn't understand the app's first name, NapZero.** On a real watch it heard "Napsira", "Nazira" and "Napaster", even after the app gave it other spellings and how they sound. So the app became Siesta, which Siri understood on the same watch. "Nap Time" works as a spare name.
+- **Siri couldn't understand the app's first name, NapZero.** On a real watch it heard "Napsira", "Nazira" and "Napaster", even after the app gave it other spellings and how they sound. So the app became Siesta, which Siri understood on the same watch. "Nap Time" is the spare name.
+- **Siri has not started a nap on a real watch yet.** It understood the name, but the watch had no nap log afterwards, and even a nap ended after a few seconds leaves one. The app now notes the last time Siri or the button asked for a nap and what it answered, so the next try should show why.
 - **Installing a new version during a nap stops the main alarm** and brings up the watchOS warning below. Seen when a test build was installed mid-nap. Whether the App Store can update an app during a nap is unknown, so this needs an answer before release.
 - **A session that ends without a vibration triggers a watchOS warning** that offers to switch off the app's background sessions. Accepting would disable the main alarm. So ending a nap early plays one short vibration.
 - **The iPhone link can take several seconds after launch.** The watch keeps trying for about 35 seconds, and shows "off" until the iPhone confirms.
