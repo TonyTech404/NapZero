@@ -42,7 +42,17 @@ First alarm test on 1 January 2027, on an Apple Watch SE 3 (watchOS 27.2) and an
 | Recorded motion while awake (E1) | 2,987 of 3,000 samples for the first minute, readable a minute after starting |
 | Sending the log to the iPhone | Arrived. The simulator could not show this |
 
-Still unknown: everything about a real nap, including whether the recording is there after falling asleep.
+First full-length nap on 2 January 2027, same watch, 30-minute goal. The user stayed awake and walked around for the whole 57 minutes.
+
+| Checked | Result |
+|---|---|
+| Was walking taken for sleep? | No. The estimate was "awake" from start to end. Even the calmest half minute had 15 seconds of movement, and a still one can have 2 |
+| Session that starts later (E2) | Started 1.4 seconds after its planned time |
+| Alarm at the latest time, app in the background (E2) | Rang 0.2 seconds after its planned time |
+| Recorded motion (E1) | 99 to 100% of the expected samples in all 30 reads |
+| Battery (E6) | 5% in 57 minutes, over the 3% target. One nap, and with the wearer moving all the time |
+
+Still unknown: everything about real sleep, including whether the recording is there after falling asleep and how close the estimate is.
 
 ## What the simulator has shown
 
@@ -93,6 +103,8 @@ Only a real iPhone and watch can show:
 - **Ending a nap early could look like a broken alarm (fixed).** If watchOS answered at once, the app would have warned "Siesta stopped early". Found the same way.
 - **The watch app crashed the first time it was opened on watchOS 27.3 (fixed).** The welcome page opened on top of the first screen while that screen was taking over the Digital Crown. Every first opening crashed in the 27.3 simulator and none did in 26.5. The welcome page now comes before the first screen instead of on top of it. New versions should always be tried from a fresh install on the newest watchOS.
 - **The iPhone could ring after the user was already up (fixed).** Just after a watch restart, watchOS can say the iPhone app is missing and throw away every message, even queued ones. A nap ended in that moment left the iPhone alarm on. The watch now keeps the message until the iPhone confirms it. Seen and fixed in the 26.5 simulator, where the message went out when the watch app was opened again. How soon a real watch recovers isn't known.
+- **A queued cancel can arrive and still do nothing (fixed).** On a real iPhone, the cancel from the 2 January nap arrived about 5 minutes after the alarm was stopped, but sat unread because the iPhone app wasn't open. The watch counted it as done. Now only an answer from the iPhone app counts, and the watch tries every 5 seconds for 5 minutes while its app is running. In the 26.5 simulator, with the iPhone turned off and on again, the cancel went through 20 seconds later. Not yet seen on real devices.
+- **An alarm after no sleep looked like a mistake (fixed).** The user stayed awake, and the alarm screen didn't say why it rang. It now says "It's your latest time".
 - **After a refused alarm permission, Allow alarms did nothing (fixed).** iOS asks only once, so the button now opens Settings.
 - **The iOS 27.3 simulator refuses alarms without asking.** Its alarm service isn't allowed to show the question, so the answer is always no. Test alarms on an iOS 26.5 simulator or a real iPhone.
 - **Siri couldn't understand the app's first name, NapZero.** On a real watch it heard "Napsira", "Nazira" and "Napaster", even after the app gave it other spellings and how they sound. So the app became Siesta, which Siri understood on the same watch. "Nap Time" is the spare name.

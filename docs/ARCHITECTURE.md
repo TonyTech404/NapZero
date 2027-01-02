@@ -60,7 +60,7 @@ In order of preference:
 - Layers 2 and 3 are set when you tap Start, never later.
 - Only the user can cancel them, by stopping the alarm or tapping I'm awake. If the app crashes, or the alarm rings until Apple's time limit, both stay on.
 - Opening the app again doesn't count as being awake. If an alarm should have rung by then, the app asks "Are you up?" and leaves the backups alone until the user answers.
-- Stopping the watch alarm cancels both. The watch keeps the cancel message until the iPhone confirms it, and sends it again when the iPhone is back. If it can't arrive in time, the iPhone rings. An extra alarm is better than a missed one.
+- Stopping the watch alarm cancels both. The watch keeps the cancel message until the iPhone app answers, and sends it again when the iPhone is back. A queued message that only arrived doesn't count, because the iPhone app may not read it until it is opened. If it can't arrive in time, the iPhone rings. An extra alarm is better than a missed one.
 - If a layer can't be set, the start screen says so: "iPhone backup off".
 - The 5-minute get-up buffer covers these delays, so even layer 3 fires before the Back by time.
 
