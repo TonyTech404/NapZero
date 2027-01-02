@@ -47,7 +47,9 @@ enum BackupAlarm {
 
     static func cancel(id: UUID) {
         // Remember it, in case this arrives before the request to set the alarm.
-        UserDefaults.standard.set(Array((cancelled + [id.uuidString]).suffix(20)), forKey: cancelledKey)
+        // The watch can send it more than once, so keep each one only once.
+        let others = cancelled.filter { $0 != id.uuidString }
+        UserDefaults.standard.set(Array((others + [id.uuidString]).suffix(20)), forKey: cancelledKey)
         try? AlarmManager.shared.stop(id: id)
         try? AlarmManager.shared.cancel(id: id)
     }

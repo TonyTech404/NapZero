@@ -92,6 +92,14 @@ final class PhoneLink: NSObject, WCSessionDelegate, @unchecked Sendable {
     func cancelBackup(id: UUID) {
         changeUnconfirmed { $0 = Array(($0 + [id.uuidString]).suffix(5)) }
         sendCancel(id)
+        // The iPhone may come back in reach while the user still has the result on screen.
+        Task { [weak self] in
+            for _ in 0..<60 {
+                try? await Task.sleep(for: .seconds(5))
+                guard let self, self.changeUnconfirmed({ _ in }).contains(id.uuidString) else { return }
+                if self.session.isReachable { self.sendCancel(id) }
+            }
+        }
     }
 
     private func sendCancel(_ id: UUID) {
@@ -100,7 +108,8 @@ final class PhoneLink: NSObject, WCSessionDelegate, @unchecked Sendable {
             message,
             replyHandler: { [weak self] _ in self?.confirm(id) },
             errorHandler: { [weak self] _ in
-                // Out of reach: queue it, once.
+                // Out of reach: queue it, unless it is already waiting. On a real iPhone a queued cancel arrived
+                // but sat unread until the app was next opened, so arriving doesn't count as confirmed.
                 guard let session = self?.session,
                     !session.outstandingUserInfoTransfers.contains(where: {
                         BackupMessage(payload: $0.userInfo) == .cancel(id: id)
@@ -142,10 +151,6 @@ final class PhoneLink: NSObject, WCSessionDelegate, @unchecked Sendable {
     func sessionReachabilityDidChange(_ session: WCSession) { sendCancelsAgain() }
 
     func sessionCompanionAppInstalledDidChange(_ session: WCSession) { sendCancelsAgain() }
-
-    func session(_ session: WCSession, didFinish transfer: WCSessionUserInfoTransfer, error: Error?) {
-        if error == nil, case .cancel(let id) = BackupMessage(payload: transfer.userInfo) { confirm(id) }
-    }
 
     /// Saved breaks and nap advice from the iPhone.
     func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) { receive(context) }
