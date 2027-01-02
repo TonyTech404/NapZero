@@ -72,8 +72,9 @@ final class NapController: NSObject {
     }
 
     #if DEBUG
-        /// `-start demo`, `test`, `later` or `quick`, so a run can be scripted in the simulator.
+        /// `-start demo`, `test`, `later`, `awake` or `quick`, so a run can be scripted in the simulator.
         /// `later` starts its session after 30 seconds and rings after 2.5 minutes, like a tiny real nap.
+        /// `awake` is a 30-minute nap without any sleep that reaches its latest time in 45 seconds.
         func startFromLaunchArgument() async {
             guard UserDefaults.standard.string(forKey: "start") != nil else { return }
             if UserDefaults.standard.string(forKey: "start") == "quick" {
@@ -89,6 +90,8 @@ final class NapController: NSObject {
             case "test": startAlarmTest()
             case "later":
                 begin(NapRequest(start: .now, sleepGoal: 180, backBy: .now + 150, getUpTime: 0), kind: .alarmTest)
+            case "awake":
+                begin(NapRequest(start: .now - 57 * 60 + 45, sleepGoal: 30 * 60), kind: .nap)
             default: return
             }
             UserDefaults.standard.setVolatileDomain([:], forName: UserDefaults.argumentDomain)

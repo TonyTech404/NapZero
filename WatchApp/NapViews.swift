@@ -158,7 +158,9 @@ struct RingingView: View {
 
     private func note(at now: Date) -> String {
         guard let backBy = controller.log?.plan.request.backBy else {
-            return controller.log?.timeAsleep.map { "About \(wholeMinutes($0)) min asleep" } ?? ""
+            if let asleep = controller.log?.timeAsleep { return "About \(wholeMinutes(asleep)) min asleep" }
+            // Without this, an alarm after a nap with no sleep looks like a mistake.
+            return controller.log?.kind == .alarmTest ? "" : "It's your latest time"
         }
         let left = wholeMinutes(backBy.timeIntervalSince(now))
         return left > 0 ? "\(left) min until \(backBy.clock)" : "Back by \(backBy.clock)"
